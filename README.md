@@ -1,16 +1,54 @@
-# React + Vite
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+# 🏠 The Little Pantry
 
-Currently, two official plugins are available:
+*A little home for everything delicious.*
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+The Little Pantry is a cosy, interactive pixel-art food management application designed to help users organise their fridge, track food expiry dates, reduce food waste, and develop better food habits.
 
-## React Compiler
+## Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Interactive pixel-art home and refrigerator.
+- Food inventory management.
+- Food expiry tracking.
+- Food consumption and waste tracking.
+- Gamified experience with XP and achievements.
+- Shopping lists and reminders.
 
-## Expanding the ESLint configuration
+## Tech Stack
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- React
+- Vite
+- JavaScript
+- CSS
+- Firebase
+
+
+Clone the repository:
+
+```bash
+git clone https://github.com/SaganaShreeMS/the-little-pantry.git
+```
+
+Navigate to the project:
+
+```bash
+cd the-little-pantry
+```
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Start the development server:
+
+```bash
+npm run dev
+```
+
+## Project Status
+
+Currently under development.
+
+Developed as a personal project.

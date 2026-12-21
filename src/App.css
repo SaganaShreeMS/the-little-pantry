@@ -1,184 +1,779 @@
-.counter {
-  font-size: 16px;
-  padding: 5px 10px;
-  border-radius: 5px;
-  color: var(--accent);
-  background: var(--accent-bg);
-  border: 2px solid transparent;
-  transition: border-color 0.3s;
-  margin-bottom: 24px;
+/* The Little Pantry application styles will go here. */
 
-  &:hover {
-    border-color: var(--accent-border);
-  }
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
+.game-shell {
+  width: min(1180px, 100%);
+  margin: 0 auto;
+  padding: 24px;
 }
 
-.hero {
+/* HEADER */
+.game-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 18px 22px;
+  background: var(--off-white);
+  border: 3px solid var(--deep-purple);
+  box-shadow: 5px 5px 0 var(--deep-purple);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand-icon {
+  font-size: 42px;
+}
+
+.brand h1 {
+  font-size: clamp(22px, 3vw, 34px);
+  margin: 0;
+  line-height: 1.2;
+}
+
+.brand p {
+  margin: 5px 0 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.player-stats {
+  display: flex;
+  gap: 10px;
+}
+
+.stat-box {
+  min-width: 75px;
+  padding: 10px;
+  text-align: center;
+  border: 2px solid var(--deep-purple);
+  box-shadow: 3px 3px 0 var(--deep-purple);
+}
+
+.stat-box span,
+.stat-box strong {
+  display: block;
+}
+
+.stat-box span {
+  font-family: var(--font-game);
+  font-size: 8px;
+}
+
+.stat-box strong {
+  margin-top: 8px;
+  font-family: var(--font-pixel);
+  font-size: 22px;
+}
+
+.xp-box {
+  background: var(--soft-yellow);
+}
+
+.level-box {
+  background: var(--sky-blue);
+}
+
+/* NAVIGATION */
+.game-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 25px 0;
+}
+
+.nav-button {
+  padding: 11px 17px;
+  border: 2px solid var(--deep-purple);
+  background: var(--off-white);
+  color: var(--deep-purple);
+  font-family: var(--font-pixel);
+  font-size: 15px;
+  box-shadow: 3px 3px 0 var(--deep-purple);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.nav-button:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 var(--deep-purple);
+}
+
+.nav-button.active {
+  background: var(--lavender);
+  color: white;
+}
+
+/* WELCOME AND HEALTH */
+.welcome-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin: 35px 0;
+}
+
+.eyebrow {
+  display: block;
+  font-family: var(--font-game);
+  font-size: 9px;
+  color: var(--lavender);
+  line-height: 1.8;
+}
+
+.welcome-section h2 {
+  font-size: clamp(25px, 4vw, 38px);
+  margin: 8px 0;
+}
+
+.welcome-copy {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.fridge-health {
+  width: 190px;
+  padding: 14px;
+  background: var(--grass-green);
+  border: 2px solid var(--deep-purple);
+  box-shadow: 4px 4px 0 var(--deep-purple);
+}
+
+.fridge-health span {
+  display: block;
+  font-family: var(--font-game);
+  font-size: 8px;
+}
+
+.fridge-health strong {
+  display: block;
+  margin: 8px 0;
+  font-family: var(--font-pixel);
+  font-size: 26px;
+}
+
+.health-track {
+  height: 10px;
+  background: var(--off-white);
+  border: 1px solid var(--deep-purple);
+}
+
+.health-fill {
+  width: 85%;
+  height: 100%;
+  background: var(--lavender);
+}
+
+/* FRIDGE SECTION */
+.fridge-section {
+  padding: 22px;
+  background: #E7E0F4;
+  border: 3px solid var(--deep-purple);
+  box-shadow: 6px 6px 0 var(--deep-purple);
+}
+
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.section-heading h2 {
+  margin: 5px 0 0;
+  font-size: 27px;
+}
+
+.food-count {
+  padding: 9px 12px;
+  background: var(--soft-yellow);
+  border: 2px solid var(--deep-purple);
+  font-family: var(--font-game);
+  font-size: 9px;
+}
+
+/* FRIDGE STAGE */
+.fridge-stage {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 45px;
+  padding: 35px 10px;
+}
+
+.fridge {
+  width: min(440px, 100%);
+  padding: 12px;
+  background: #B5C8E9;
+  border: 4px solid var(--deep-purple);
+  border-radius: 18px 18px 8px 8px;
+  box-shadow: 9px 9px 0 rgba(57, 48, 95, 0.25);
+}
+
+.fridge-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+}
+
+.fridge-brand {
+  font-family: var(--font-game);
+  font-size: 8px;
+  color: var(--deep-purple);
+}
+
+.fridge-light {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--coral);
+  border: 2px solid var(--deep-purple);
+}
+
+.fridge-door {
   position: relative;
-
-  .base,
-  .framework,
-  .vite {
-    inset-inline: 0;
-    margin: 0 auto;
-  }
-
-  .base {
-    width: 170px;
-    position: relative;
-    z-index: 0;
-  }
-
-  .framework,
-  .vite {
-    position: absolute;
-  }
-
-  .framework {
-    z-index: 1;
-    top: 34px;
-    height: 28px;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(44deg) rotateY(39deg)
-      scale(1.4);
-  }
-
-  .vite {
-    z-index: 0;
-    top: 107px;
-    height: 26px;
-    width: auto;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(40deg) rotateY(39deg)
-      scale(0.8);
-  }
+  padding: 13px 30px 20px 17px;
+  background: #F4F0FA;
+  border: 3px solid var(--deep-purple);
+  border-radius: 8px;
 }
 
-#center {
+.fridge-handle {
+  position: absolute;
+  right: 8px;
+  top: 38%;
+  width: 9px;
+  height: 85px;
+  background: var(--lavender);
+  border: 2px solid var(--deep-purple);
+  border-radius: 5px;
+}
+
+.fridge-interior {
+  padding: 8px;
+  background: #D8E4F5;
+  border: 3px solid #9AA8C9;
+}
+
+.fridge-shelf {
+  min-height: 110px;
+  padding: 10px 4px 0;
+  border-bottom: 9px solid #A5B6D4;
+  box-shadow: 0 4px 0 #7E8EAD;
+}
+
+.food-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-evenly;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-height: 90px;
+}
+
+.food-sprite {
   display: flex;
   flex-direction: column;
-  gap: 25px;
-  place-content: center;
-  place-items: center;
-  flex-grow: 1;
-
-  @media (max-width: 1024px) {
-    padding: 32px 20px 24px;
-    gap: 18px;
-  }
+  align-items: center;
+  gap: 5px;
+  padding: 5px;
+  background: transparent;
+  border: 2px solid transparent;
+  color: var(--deep-purple);
+  transition: transform 0.15s;
 }
 
-#next-steps {
-  display: flex;
-  border-top: 1px solid var(--border);
-  text-align: left;
-
-  & > div {
-    flex: 1 1 0;
-    padding: 32px;
-    @media (max-width: 1024px) {
-      padding: 24px 20px;
-    }
-  }
-
-  .icon {
-    margin-bottom: 16px;
-    width: 22px;
-    height: 22px;
-  }
-
-  @media (max-width: 1024px) {
-    flex-direction: column;
-    text-align: center;
-  }
+.food-sprite:hover,
+.food-sprite.selected {
+  transform: translateY(-7px);
+  background: var(--warm-cream);
+  border: 2px solid var(--deep-purple);
 }
 
-#docs {
-  border-right: 1px solid var(--border);
-
-  @media (max-width: 1024px) {
-    border-right: none;
-    border-bottom: 1px solid var(--border);
-  }
+.food-emoji {
+  font-size: 39px;
+  line-height: 1.2;
 }
 
-#next-steps ul {
-  list-style: none;
-  padding: 0;
-  display: flex;
-  gap: 8px;
-  margin: 32px 0 0;
-
-  .logo {
-    height: 18px;
-  }
-
-  a {
-    color: var(--text-h);
-    font-size: 16px;
-    border-radius: 6px;
-    background: var(--social-bg);
-    display: flex;
-    padding: 6px 12px;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
-    transition: box-shadow 0.3s;
-
-    &:hover {
-      box-shadow: var(--shadow);
-    }
-    .button-icon {
-      height: 18px;
-      width: 18px;
-    }
-  }
-
-  @media (max-width: 1024px) {
-    margin-top: 20px;
-    flex-wrap: wrap;
-    justify-content: center;
-
-    li {
-      flex: 1 1 calc(50% - 8px);
-    }
-
-    a {
-      width: 100%;
-      justify-content: center;
-      box-sizing: border-box;
-    }
-  }
+.food-name {
+  font-family: var(--font-pixel);
+  font-size: 13px;
+  font-weight: 600;
 }
 
-#spacer {
-  height: 88px;
-  border-top: 1px solid var(--border);
-  @media (max-width: 1024px) {
-    height: 48px;
-  }
+.fridge-drawer {
+  margin-top: 14px;
+  padding: 14px;
+  text-align: center;
+  background: #A5CF79;
+  border: 3px solid var(--deep-purple);
+  font-family: var(--font-game);
+  font-size: 8px;
 }
 
-.ticks {
+/* DETECTIVE TIP */
+.fridge-tip {
+  width: 180px;
+  padding: 18px;
+  background: var(--soft-yellow);
+  border: 3px solid var(--deep-purple);
+  box-shadow: 5px 5px 0 var(--deep-purple);
+  text-align: center;
+  transform: rotate(2deg);
+}
+
+.tip-icon {
+  font-size: 32px;
+}
+
+.fridge-tip p {
+  margin: 12px 0;
+  font-family: var(--font-game);
+  font-size: 9px;
+}
+
+.fridge-tip strong {
+  font-family: var(--font-pixel);
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.tip-decoration {
+  display: block;
+  margin-top: 15px;
+  color: var(--lavender);
+}
+
+/* FOOD DETAILS */
+.food-detail {
   position: relative;
-  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  max-width: 450px;
+  margin: 10px auto;
+  padding: 20px;
+  background: var(--off-white);
+  border: 3px solid var(--deep-purple);
+  box-shadow: 5px 5px 0 var(--deep-purple);
+}
 
-  &::before,
-  &::after {
-    content: '';
-    position: absolute;
-    top: -4.5px;
-    border: 5px solid transparent;
+.detail-emoji {
+  font-size: 50px;
+}
+
+.detail-info h3 {
+  margin: 5px 0;
+  font-size: 25px;
+}
+
+.detail-info p {
+  margin: 4px 0;
+  font-size: 13px;
+}
+
+.close-detail {
+  position: absolute;
+  top: 5px;
+  right: 8px;
+  border: none;
+  background: transparent;
+  color: var(--deep-purple);
+  font-size: 25px;
+}
+
+/* FOOTER */
+.game-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin-top: 30px;
+  padding: 15px 0;
+  border-top: 2px dashed var(--lavender);
+  color: var(--text-muted);
+  font-family: var(--font-game);
+  font-size: 8px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 700px) {
+  .game-shell {
+    padding: 14px;
   }
 
-  &::before {
-    left: 0;
-    border-left-color: var(--border);
+  .game-header {
+    align-items: flex-start;
+    flex-direction: column;
   }
-  &::after {
-    right: 0;
-    border-right-color: var(--border);
+
+  .welcome-section {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .fridge-stage {
+    flex-direction: column;
+    gap: 25px;
+  }
+
+  .fridge-tip {
+    width: min(250px, 100%);
+  }
+
+  .fridge-section {
+    padding: 14px;
+  }
+
+  .food-count {
+    font-size: 7px;
+  }
+
+  .game-footer {
+    flex-direction: column;
+    line-height: 1.8;
+  }
+}
+
+
+
+/* FOOD DETAIL MODAL */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  background: rgba(35, 27, 65, 0.65);
+  backdrop-filter: blur(3px);
+}
+
+.food-modal {
+  position: relative;
+  width: min(420px, 100%);
+  padding: 28px;
+  background: var(--warm-cream);
+  border: 4px solid var(--deep-purple);
+  box-shadow: 8px 8px 0 rgba(20, 15, 40, 0.4);
+  animation: modal-appear 0.2s ease-out;
+}
+
+@keyframes modal-appear {
+  from {
+    opacity: 0;
+    transform: translateY(15px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.modal-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  background: var(--pink);
+  border: 2px solid var(--deep-purple);
+  color: var(--deep-purple);
+  font-size: 25px;
+  line-height: 1;
+  box-shadow: 2px 2px 0 var(--deep-purple);
+}
+
+.modal-header {
+  text-align: center;
+  padding: 12px 0 20px;
+}
+
+.modal-header .detail-emoji {
+  display: block;
+  margin: 15px 0;
+  font-size: 65px;
+}
+
+.modal-header h2 {
+  margin: 5px 0;
+  font-size: 32px;
+}
+
+.food-category {
+  display: inline-block;
+  padding: 5px 12px;
+  margin-top: 8px;
+  background: var(--sky-blue);
+  border: 2px solid var(--deep-purple);
+  font-family: var(--font-pixel);
+  font-size: 14px;
+}
+
+.modal-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 15px 0;
+}
+
+.modal-stat {
+  padding: 13px;
+  background: var(--off-white);
+  border: 2px solid var(--deep-purple);
+}
+
+.modal-stat span {
+  display: block;
+  font-family: var(--font-game);
+  font-size: 8px;
+  line-height: 1.6;
+}
+
+.modal-stat strong {
+  display: block;
+  margin-top: 10px;
+  font-family: var(--font-pixel);
+  font-size: 20px;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.modal-actions button {
+  flex: 1;
+  padding: 12px 8px;
+  border: 2px solid var(--deep-purple);
+  box-shadow: 3px 3px 0 var(--deep-purple);
+  font-family: var(--font-pixel);
+  font-weight: 600;
+  color: var(--deep-purple);
+}
+
+.consume-button {
+  background: var(--grass-green);
+}
+
+.discard-button {
+  background: var(--pink);
+}
+
+.modal-actions button:hover {
+  transform: translateY(-2px);
+}
+
+.modal-note {
+  margin-top: 20px;
+  text-align: center;
+  font-family: var(--font-game);
+  font-size: 8px;
+  line-height: 1.8;
+  color: var(--lavender);
+}
+
+@media (max-width: 480px) {
+  .food-modal {
+    padding: 22px 16px;
+  }
+
+  .modal-actions {
+    flex-direction: column;
+  }
+}
+
+
+
+/* =================================
+   FULL-SCREEN GAME LAYOUT
+================================= */
+
+.game-shell {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 14px 24px 8px;
+}
+
+/* Compact header */
+.game-header {
+  flex-shrink: 0;
+  padding: 10px 18px;
+}
+
+.brand-icon {
+  font-size: 34px;
+}
+
+.brand h1 {
+  font-size: 29px;
+}
+
+.brand p {
+  font-size: 12px;
+}
+
+.stat-box {
+  padding: 7px 10px;
+}
+
+/* Compact navigation */
+.game-nav {
+  flex-shrink: 0;
+  margin: 15px 0;
+  gap: 8px;
+}
+
+.nav-button {
+  padding: 8px 14px;
+  font-size: 14px;
+}
+
+/* Compact welcome section */
+.welcome-section {
+  flex-shrink: 0;
+  margin: 5px 0 16px;
+}
+
+.welcome-section h2 {
+  font-size: 29px;
+}
+
+.welcome-copy {
+  font-size: 13px;
+}
+
+.fridge-health {
+  padding: 9px 12px;
+  width: 170px;
+}
+
+/* Fridge gets the remaining screen space */
+.fridge-section {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 20px;
+  overflow: hidden;
+}
+
+.section-heading {
+  flex-shrink: 0;
+}
+
+.section-heading h2 {
+  font-size: 23px;
+}
+
+/* Centre and enlarge the refrigerator */
+.fridge-stage {
+  flex: 1;
+  min-height: 0;
+  padding: 8px 10px;
+  gap: clamp(20px, 4vw, 55px);
+  overflow: hidden;
+}
+
+.fridge {
+  width: min(500px, 48vw);
+  max-height: 100%;
+  flex-shrink: 0;
+  padding: 8px;
+}
+
+.fridge-top {
+  padding: 5px 10px;
+}
+
+.fridge-door {
+  padding: 8px 28px 12px 12px;
+}
+
+.fridge-shelf {
+  min-height: clamp(65px, 10vh, 95px);
+  padding-top: 5px;
+}
+
+.food-row {
+  min-height: clamp(55px, 8vh, 80px);
+  gap: 5px;
+}
+
+.food-emoji {
+  font-size: clamp(27px, 3vw, 39px);
+}
+
+.food-name {
+  font-size: 12px;
+}
+
+.fridge-drawer {
+  margin-top: 10px;
+  padding: 10px;
+}
+
+.fridge-tip {
+  width: 165px;
+  flex-shrink: 0;
+  padding: 14px;
+}
+
+/* Compact footer */
+.game-footer {
+  flex-shrink: 0;
+  margin-top: 10px;
+  padding: 8px 0 3px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 700px) {
+  .game-shell {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+    padding: 12px;
+  }
+
+  .game-header {
+    flex-wrap: wrap;
+  }
+
+  .game-nav {
+    margin: 12px 0;
+  }
+
+  .welcome-section {
+    margin: 10px 0 18px;
+  }
+
+  .fridge-section {
+    flex: none;
+    overflow: visible;
+  }
+
+  .fridge-stage {
+    flex: none;
+    overflow: visible;
+    padding: 20px 5px;
+  }
+
+  .fridge {
+    width: min(440px, 100%);
+  }
+
+  .fridge-tip {
+    width: min(250px, 100%);
   }
 }

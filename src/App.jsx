@@ -1,121 +1,318 @@
+
 import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
 import './App.css'
 
+const initialFoods = [
+  { id: 1, name: 'Milk', emoji: '🥛', category: 'Dairy', quantity: 1, expiry: '2 days left', shelf: 'top' },
+  { id: 2, name: 'Cheese', emoji: '🧀', category: 'Dairy', quantity: 2, expiry: '5 days left', shelf: 'top' },
+  { id: 3, name: 'Strawberries', emoji: '🍓', category: 'Fruit', quantity: 1, expiry: '1 day left', shelf: 'middle' },
+  { id: 4, name: 'Carrot', emoji: '🥕', category: 'Vegetable', quantity: 4, expiry: '6 days left', shelf: 'middle' },
+  { id: 5, name: 'Eggs', emoji: '🥚', category: 'Dairy', quantity: 6, expiry: '8 days left', shelf: 'bottom' },
+  { id: 6, name: 'Bread', emoji: '🍞', category: 'Bakery', quantity: 1, expiry: '3 days left', shelf: 'bottom' },
+]
+
 function App() {
-  const [count, setCount] = useState(0)
+  const [foods, setFoods] = useState(initialFoods)
+  const [selectedFood, setSelectedFood] = useState(null)
+  const [activePage, setActivePage] = useState('My Fridge')
+  const [fridgeOpen, setFridgeOpen] = useState(false)
+
+  const navigation = [
+    'My Fridge',
+    'Expiry Radar',
+    'Achievements',
+    'Food Graveyard',
+  ]
+
+  const closeModal = () => setSelectedFood(null)
+
+  const consumeFood = () => {
+    if (!selectedFood) return
+
+    setFoods(currentFoods =>
+      currentFoods
+        .map(food =>
+          food.id === selectedFood.id
+            ? { ...food, quantity: food.quantity - 1 }
+            : food
+        )
+        .filter(food => food.quantity > 0)
+    )
+
+    closeModal()
+  }
+
+  const discardFood = () => {
+    if (!selectedFood) return
+
+    setFoods(currentFoods =>
+      currentFoods.filter(food => food.id !== selectedFood.id)
+    )
+
+    closeModal()
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+    <main className="game-shell">
+
+      {/* HEADER */}
+      <header className="game-header">
+        <div className="brand">
+          <span className="brand-icon">🏠</span>
+          <div>
+            <h1>THE LITTLE PANTRY</h1>
+            <p>A little home for everything delicious.</p>
+          </div>
         </div>
+
+        <div className="player-stats">
+          <div className="stat-box xp-box">
+            <span>⭐ XP</span>
+            <strong>240</strong>
+          </div>
+
+          <div className="stat-box level-box">
+            <span>LEVEL</span>
+            <strong>03</strong>
+          </div>
+        </div>
+      </header>
+
+      {/* NAVIGATION */}
+      <nav className="game-nav" aria-label="Main navigation">
+        {navigation.map(item => (
+          <button
+            key={item}
+            className={`nav-button ${activePage === item ? 'active' : ''}`}
+            onClick={() => {
+              setActivePage(item)
+              setSelectedFood(null)
+            }}
+          >
+            {item}
+          </button>
+        ))}
+      </nav>
+
+      {/* WELCOME */}
+      <section className="welcome-section">
         <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
+          <p className="eyebrow">PLAYER 01 • HOME BASE</p>
+          <h2>
+            {activePage === 'My Fridge'
+              ? 'Welcome back home!'
+              : activePage}
+          </h2>
+          <p className="welcome-copy">
+            A happy little home starts with a happy little fridge.
           </p>
         </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
+        <div className="fridge-health">
+          <span>💜 FRIDGE HEALTH</span>
+          <strong>85%</strong>
+          <div className="health-track">
+            <div className="health-fill" />
+          </div>
         </div>
       </section>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+      {/* FRIDGE AREA */}
+      <section className="fridge-section">
+
+        <div className="section-heading">
+          <div>
+            <span className="eyebrow">YOUR FOOD COLLECTION</span>
+            <h2>THE FRIDGE</h2>
+          </div>
+
+          <span className="food-count">
+            🥑 {foods.length} ITEMS
+          </span>
+        </div>
+
+        <div className="fridge-stage">
+
+          <div className={`fridge ${fridgeOpen ? 'is-open' : ''}`}>
+
+            {/* FRIDGE BODY */}
+            <div className="fridge-body">
+
+              <div className="fridge-top">
+                <span className="fridge-brand">LITTLE FRESH</span>
+                <span className="fridge-light" />
+              </div>
+
+              {/* INTERIOR */}
+              <div className="fridge-interior">
+
+                {['top', 'middle', 'bottom'].map(shelf => (
+                  <div className="fridge-shelf" key={shelf}>
+                    <div className="food-row">
+
+                      {foods
+                        .filter(food => food.shelf === shelf)
+                        .map(food => (
+                          <button
+                            key={food.id}
+                            className="food-sprite"
+                            onClick={() => setSelectedFood(food)}
+                            aria-label={`View ${food.name}`}
+                          >
+                            <span className="food-emoji">
+                              {food.emoji}
+                            </span>
+                            <span className="food-name">
+                              {food.name}
+                            </span>
+                          </button>
+                        ))}
+
+                    </div>
+                  </div>
+                ))}
+
+                <div className="fridge-drawer">
+                  <span>🥬 FRESH DRAWER</span>
+                </div>
+
+              </div>
+
+              {/* LEFT DOOR */}
+              <div className="fridge-door left-door">
+                <div className="door-handle" />
+
+                <div className="door-note shopping-note">
+                  <span>🛒 SHOPPING LIST</span>
+                  <p>□ Fresh milk</p>
+                  <p>□ Strawberries</p>
+                  <p>□ Bread</p>
+                </div>
+
+                <div className="door-note reminder-note">
+                  <span>📌 REMINDER</span>
+                  <p>Use the strawberries soon!</p>
+                </div>
+
+                <span className="door-magnet">⭐</span>
+              </div>
+
+              {/* RIGHT DOOR */}
+              <div className="fridge-door right-door">
+                <div className="door-handle" />
+
+                <div className="door-note message-note">
+                  <span>💌 LITTLE NOTE</span>
+                  <p>Good food, good mood!</p>
+                </div>
+
+                <div className="door-photo">
+                  <span>🏡</span>
+                  <small>HOME SWEET HOME</small>
+                </div>
+
+                <span className="door-magnet">🌷</span>
+              </div>
+
+            </div>
+          </div>
+
+          {/* OPEN / CLOSE CONTROL */}
+          <button
+            className="fridge-toggle"
+            onClick={() => setFridgeOpen(!fridgeOpen)}
+          >
+            {fridgeOpen ? '🚪 CLOSE FRIDGE' : '🚪 OPEN FRIDGE'}
+          </button>
+
+        </div>
+
+        <p className="fridge-instruction">
+          {fridgeOpen
+            ? 'Your food collection is waiting! Click an item to inspect it.'
+            : 'Open your fridge to see what is inside!'}
+        </p>
+
+      </section>
+
+      {/* FOOD DETAILS MODAL */}
+      {selectedFood && (
+        <div className="modal-overlay" onClick={closeModal}>
+          <div
+            className="food-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="food-modal-title"
+            onClick={event => event.stopPropagation()}
+          >
+            <button
+              className="modal-close"
+              onClick={closeModal}
+              aria-label="Close food details"
+            >
+              ×
+            </button>
+
+            <div className="modal-header">
+              <span className="eyebrow">
+                FOOD FILE #{selectedFood.id}
+              </span>
+
+              <span className="detail-emoji">
+                {selectedFood.emoji}
+              </span>
+
+              <h2 id="food-modal-title">
+                {selectedFood.name}
+              </h2>
+
+              <span className="food-category">
+                {selectedFood.category}
+              </span>
+            </div>
+
+            <div className="modal-body">
+              <div className="modal-stat">
+                <span>QUANTITY</span>
+                <strong>{selectedFood.quantity}</strong>
+              </div>
+
+              <div className="modal-stat">
+                <span>EXPIRY STATUS</span>
+                <strong>{selectedFood.expiry}</strong>
+              </div>
+            </div>
+
+            <div className="modal-actions">
+              <button
+                className="consume-button"
+                onClick={consumeFood}
+              >
+                🍽️ Consume
+              </button>
+
+              <button
+                className="discard-button"
+                onClick={discardFood}
+              >
+                🗑️ Discard
+              </button>
+            </div>
+
+            <p className="modal-note">
+              YOUR FOOD, YOUR LITTLE HOME!
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* FOOTER */}
+      <footer className="game-footer">
+        <span>🏠 THE LITTLE PANTRY</span>
+        <span>MADE WITH ♡ AND A LITTLE PIXEL MAGIC</span>
+      </footer>
+
+    </main>
   )
 }
 

@@ -26,6 +26,29 @@ function App() {
 
   const closeModal = () => setSelectedFood(null)
 
+  // UPDATE FOOD QUANTITY
+  const updateQuantity = (change) => {
+    if (!selectedFood) return
+
+    const updatedQuantity = selectedFood.quantity + change
+
+    if (updatedQuantity < 1) return
+
+    setFoods(currentFoods =>
+      currentFoods.map(food =>
+        food.id === selectedFood.id
+          ? { ...food, quantity: updatedQuantity }
+          : food
+      )
+    )
+
+    setSelectedFood(currentFood => ({
+      ...currentFood,
+      quantity: updatedQuantity
+    }))
+  }
+
+  // CONSUME FOOD
   const consumeFood = () => {
     if (!selectedFood) return
 
@@ -42,6 +65,7 @@ function App() {
     closeModal()
   }
 
+  // DISCARD FOOD
   const discardFood = () => {
     if (!selectedFood) return
 
@@ -272,15 +296,36 @@ function App() {
             </div>
 
             <div className="modal-body">
+
+              {/* QUANTITY CONTROLS */}
               <div className="modal-stat">
                 <span>QUANTITY</span>
-                <strong>{selectedFood.quantity}</strong>
+
+                <div className="quantity-controls">
+                  <button
+                    type="button"
+                    onClick={() => updateQuantity(-1)}
+                  >
+                    −
+                  </button>
+
+                  <strong>{selectedFood.quantity}</strong>
+
+                  <button
+                    type="button"
+                    onClick={() => updateQuantity(1)}
+                  >
+                    +
+                  </button>
+                </div>
               </div>
 
+              {/* EXPIRY STATUS */}
               <div className="modal-stat">
                 <span>EXPIRY STATUS</span>
                 <strong>{selectedFood.expiry}</strong>
               </div>
+
             </div>
 
             <div className="modal-actions">

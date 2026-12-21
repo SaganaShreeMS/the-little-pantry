@@ -978,3 +978,34 @@
     min-height: 95px;
   }
 }
+
+.quantity-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.quantity-controls button {
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--deep-plum);
+  border-radius: 4px;
+  background: var(--periwinkle);
+  color: var(--deep-plum);
+  font-size: 20px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 var(--deep-plum);
+}
+
+.quantity-controls button:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.quantity-controls strong {
+  min-width: 20px;
+  text-align: center;
+}

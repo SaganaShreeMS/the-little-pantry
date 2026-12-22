@@ -1009,3 +1009,130 @@
   min-width: 20px;
   text-align: center;
 }
+
+/* FOOD GRAVEYARD */
+
+.graveyard-section {
+  width: 100%;
+  max-width: 850px;
+  margin: 25px auto;
+  padding: 20px;
+}
+
+.graveyard-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+  margin: 25px 0;
+}
+
+.graveyard-stat {
+  padding: 20px;
+  background: var(--ivory);
+  border: 3px solid var(--deep-plum);
+  border-radius: 8px;
+  box-shadow: 4px 4px 0 var(--deep-plum);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.graveyard-stat span,
+.graveyard-quantity span {
+  font-size: 10px;
+  color: var(--deep-plum);
+}
+
+.graveyard-stat strong {
+  font-family: 'Pixelify Sans', sans-serif;
+  font-size: 28px;
+  color: var(--deep-plum);
+}
+
+.graveyard-empty {
+  text-align: center;
+  padding: 45px 20px;
+  background: var(--ivory);
+  border: 3px dashed var(--deep-plum);
+  border-radius: 8px;
+}
+
+.graveyard-empty span {
+  font-size: 55px;
+}
+
+.graveyard-empty h3 {
+  font-family: 'Pixelify Sans', sans-serif;
+  color: var(--deep-plum);
+  font-size: 22px;
+}
+
+.graveyard-empty p {
+  color: var(--deep-plum);
+  font-size: 13px;
+}
+
+.graveyard-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.graveyard-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px;
+  background: var(--ivory);
+  border: 3px solid var(--deep-plum);
+  border-radius: 8px;
+  box-shadow: 4px 4px 0 var(--deep-plum);
+}
+
+.graveyard-emoji {
+  font-size: 38px;
+}
+
+.graveyard-info {
+  flex: 1;
+}
+
+.graveyard-info h3 {
+  margin: 0;
+  font-family: 'Pixelify Sans', sans-serif;
+  color: var(--deep-plum);
+}
+
+.graveyard-info p,
+.graveyard-info small {
+  color: var(--deep-plum);
+  margin: 5px 0;
+}
+
+.graveyard-quantity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.graveyard-quantity strong {
+  font-family: 'Pixelify Sans', sans-serif;
+  font-size: 22px;
+  color: var(--deep-plum);
+}
+
+@media (max-width: 600px) {
+  .graveyard-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .graveyard-card {
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .graveyard-emoji {
+    font-size: 28px;
+  }
+}

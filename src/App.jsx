@@ -16,6 +16,7 @@ function App() {
   const [selectedFood, setSelectedFood] = useState(null)
   const [activePage, setActivePage] = useState('My Fridge')
   const [fridgeOpen, setFridgeOpen] = useState(false)
+  const [graveyard, setGraveyard] = useState([])
 
   const navigation = [
     'My Fridge',
@@ -67,14 +68,26 @@ function App() {
 
   // DISCARD FOOD
   const discardFood = () => {
-    if (!selectedFood) return
+  if (!selectedFood) return
 
-    setFoods(currentFoods =>
-      currentFoods.filter(food => food.id !== selectedFood.id)
-    )
+  // Save the discarded food in the graveyard
+  setGraveyard(currentGraveyard => [
+    ...currentGraveyard,
+    {
+      ...selectedFood,
+      discardedAt: new Date().toLocaleDateString()
+    }
+  ])
 
-    closeModal()
-  }
+  // Remove it from the fridge
+  setFoods(currentFoods =>
+    currentFoods.filter(food => food.id !== selectedFood.id)
+  )
+
+  closeModal()
+}
+
+console.log('Food Graveyard:', graveyard)
 
   return (
     <main className="game-shell">
@@ -142,8 +155,8 @@ function App() {
       </section>
 
       {/* FRIDGE AREA */}
-      <section className="fridge-section">
-
+      {activePage === 'My Fridge' && (
+        <section className="fridge-section">
         <div className="section-heading">
           <div>
             <span className="eyebrow">YOUR FOOD COLLECTION</span>
@@ -258,6 +271,74 @@ function App() {
         </p>
 
       </section>
+      )}
+
+      {activePage === 'Food Graveyard' && (
+  <section className="graveyard-section">
+
+    <div className="section-heading">
+      <div>
+        <span className="eyebrow">A LITTLE PLACE TO REMEMBER</span>
+        <h2>FOOD GRAVEYARD ⚰️</h2>
+      </div>
+
+      <span className="food-count">
+        🪦 {graveyard.length} ITEMS
+      </span>
+    </div>
+
+    <div className="graveyard-stats">
+      <div className="graveyard-stat">
+        <span>FOOD ITEMS WASTED</span>
+        <strong>{graveyard.length}</strong>
+      </div>
+
+      <div className="graveyard-stat">
+        <span>TOTAL QUANTITY WASTED</span>
+        <strong>
+          {graveyard.reduce(
+            (total, food) => total + food.quantity,
+            0
+          )}
+        </strong>
+      </div>
+    </div>
+
+    {graveyard.length === 0 ? (
+      <div className="graveyard-empty">
+        <span>🌱</span>
+        <h3>It's peaceful here!</h3>
+        <p>No food has been discarded yet.</p>
+        <p>Let's keep your little pantry waste-free!</p>
+      </div>
+    ) : (
+      <div className="graveyard-list">
+        {graveyard.map(food => (
+          <div className="graveyard-card" key={food.id}>
+            <span className="graveyard-emoji">
+              {food.emoji}
+            </span>
+
+            <div className="graveyard-info">
+              <h3>{food.name}</h3>
+              <p>{food.category}</p>
+              <small>
+                Discarded on: {food.discardedAt}
+              </small>
+            </div>
+
+            <div className="graveyard-quantity">
+              <span>WASTED</span>
+              <strong>×{food.quantity}</strong>
+            </div>
+          </div>
+        ))}
+      </div>
+    )}
+
+  </section>
+)}
+
 
       {/* FOOD DETAILS MODAL */}
       {selectedFood && (

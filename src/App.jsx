@@ -13,10 +13,11 @@ const initialFoods = [
 
 function App() {
   const [foods, setFoods] = useState(initialFoods)
+  const [graveyard, setGraveyard] = useState([])
   const [selectedFood, setSelectedFood] = useState(null)
   const [activePage, setActivePage] = useState('My Fridge')
   const [fridgeOpen, setFridgeOpen] = useState(false)
-  const [graveyard, setGraveyard] = useState([])
+  const [showAddFood, setShowAddFood] = useState(false)
 
   const navigation = [
     'My Fridge',
@@ -68,26 +69,115 @@ function App() {
 
   // DISCARD FOOD
   const discardFood = () => {
-  if (!selectedFood) return
+    if (!selectedFood) return
 
-  // Save the discarded food in the graveyard
-  setGraveyard(currentGraveyard => [
-    ...currentGraveyard,
-    {
-      ...selectedFood,
-      discardedAt: new Date().toLocaleDateString()
-    }
-  ])
+    setGraveyard(currentGraveyard => [
+      ...currentGraveyard,
+      {
+        ...selectedFood,
+        discardedAt: new Date().toLocaleDateString()
+      }
+    ])
 
-  // Remove it from the fridge
-  setFoods(currentFoods =>
-    currentFoods.filter(food => food.id !== selectedFood.id)
-  )
+    setFoods(currentFoods =>
+      currentFoods.filter(food => food.id !== selectedFood.id)
+    )
 
-  closeModal()
+    closeModal()
+  }
+
+  // ADD NEW FOOD
+  const addFood = (event) => {
+    event.preventDefault()
+
+    const formData = new FormData(event.target)
+
+    const name = formData.get('name').trim()
+    const category = formData.get('category')
+    const quantity = Number(formData.get('quantity'))
+    const purchaseDate = formData.get('purchaseDate')
+    const expiryDate = formData.get('expiryDate')
+    const shelf = formData.get('shelf')
+
+    if (!name || quantity < 1 || !purchaseDate || !expiryDate) return
+
+    const today = new Date()
+
+    const todayUTC = Date.UTC(
+      today.getFullYear(),
+      today.getMonth(),
+      today.getDate()
+    )
+
+    const expiryUTC = new Date(`${expiryDate}T00:00:00Z`).getTime()
+
+    const daysLeft = Math.ceil(
+      (expiryUTC - todayUTC) / (1000 * 60 * 60 * 24)
+    )
+
+    const foodEmojis = {
+  milk: '🥛',
+  cheese: '🧀',
+  yogurt: '🥣',
+  curd: '🥣',
+  butter: '🧈',
+  banana: '🍌',
+  bananas: '🍌',
+  apple: '🍎',
+  apples: '🍎',
+  strawberry: '🍓',
+  strawberries: '🍓',
+  orange: '🍊',
+  oranges: '🍊',
+  grapes: '🍇',
+  mango: '🥭',
+  mangoes: '🥭',
+  carrot: '🥕',
+  carrots: '🥕',
+  tomato: '🍅',
+  tomatoes: '🍅',
+  potato: '🥔',
+  potatoes: '🥔',
+  broccoli: '🥦',
+  bread: '🍞',
+  egg: '🥚',
+  eggs: '🥚',
+  chicken: '🍗',
+  fish: '🐟'
 }
 
-console.log('Food Graveyard:', graveyard)
+const categoryEmojis = {
+  Dairy: '🥛',
+  Fruit: '🍓',
+  Vegetable: '🥕',
+  Bakery: '🍞',
+  Meat: '🥩',
+  Other: '🍱'
+}
+
+    const newItem = {
+      id: Date.now(),
+      name,
+      emoji:
+      foodEmojis[name.toLowerCase()] ||
+      categoryEmojis[category] ||
+      '🍱',
+      category,
+      quantity,
+      purchaseDate,
+      expiryDate,
+      expiry:
+        daysLeft < 0
+          ? `Expired ${Math.abs(daysLeft)} days ago`
+          : daysLeft === 0
+            ? 'Expires today'
+            : `${daysLeft} days left`,
+      shelf
+    }
+
+    setFoods(currentFoods => [...currentFoods, newItem])
+    setShowAddFood(false)
+  }
 
   return (
     <main className="game-shell">
@@ -124,6 +214,7 @@ console.log('Food Graveyard:', graveyard)
             onClick={() => {
               setActivePage(item)
               setSelectedFood(null)
+              setShowAddFood(false)
             }}
           >
             {item}
@@ -157,188 +248,317 @@ console.log('Food Graveyard:', graveyard)
       {/* FRIDGE AREA */}
       {activePage === 'My Fridge' && (
         <section className="fridge-section">
-        <div className="section-heading">
-          <div>
-            <span className="eyebrow">YOUR FOOD COLLECTION</span>
-            <h2>THE FRIDGE</h2>
-          </div>
 
-          <span className="food-count">
-            🥑 {foods.length} ITEMS
-          </span>
-        </div>
-
-        <div className="fridge-stage">
-
-          <div className={`fridge ${fridgeOpen ? 'is-open' : ''}`}>
-
-            {/* FRIDGE BODY */}
-            <div className="fridge-body">
-
-              <div className="fridge-top">
-                <span className="fridge-brand">LITTLE FRESH</span>
-                <span className="fridge-light" />
-              </div>
-
-              {/* INTERIOR */}
-              <div className="fridge-interior">
-
-                {['top', 'middle', 'bottom'].map(shelf => (
-                  <div className="fridge-shelf" key={shelf}>
-                    <div className="food-row">
-
-                      {foods
-                        .filter(food => food.shelf === shelf)
-                        .map(food => (
-                          <button
-                            key={food.id}
-                            className="food-sprite"
-                            onClick={() => setSelectedFood(food)}
-                            aria-label={`View ${food.name}`}
-                          >
-                            <span className="food-emoji">
-                              {food.emoji}
-                            </span>
-                            <span className="food-name">
-                              {food.name}
-                            </span>
-                          </button>
-                        ))}
-
-                    </div>
-                  </div>
-                ))}
-
-                <div className="fridge-drawer">
-                  <span>🥬 FRESH DRAWER</span>
-                </div>
-
-              </div>
-
-              {/* LEFT DOOR */}
-              <div className="fridge-door left-door">
-                <div className="door-handle" />
-
-                <div className="door-note shopping-note">
-                  <span>🛒 SHOPPING LIST</span>
-                  <p>□ Fresh milk</p>
-                  <p>□ Strawberries</p>
-                  <p>□ Bread</p>
-                </div>
-
-                <div className="door-note reminder-note">
-                  <span>📌 REMINDER</span>
-                  <p>Use the strawberries soon!</p>
-                </div>
-
-                <span className="door-magnet">⭐</span>
-              </div>
-
-              {/* RIGHT DOOR */}
-              <div className="fridge-door right-door">
-                <div className="door-handle" />
-
-                <div className="door-note message-note">
-                  <span>💌 LITTLE NOTE</span>
-                  <p>Good food, good mood!</p>
-                </div>
-
-                <div className="door-photo">
-                  <span>🏡</span>
-                  <small>HOME SWEET HOME</small>
-                </div>
-
-                <span className="door-magnet">🌷</span>
-              </div>
-
+          <div className="section-heading">
+            <div>
+              <span className="eyebrow">YOUR FOOD COLLECTION</span>
+              <h2>THE FRIDGE</h2>
             </div>
+
+            <span className="food-count">
+              🥑 {foods.length} ITEMS
+            </span>
           </div>
 
-          {/* OPEN / CLOSE CONTROL */}
+          <div className="fridge-stage">
+
+            <div className={`fridge ${fridgeOpen ? 'is-open' : ''}`}>
+
+              {/* FRIDGE BODY */}
+              <div className="fridge-body">
+
+                <div className="fridge-top">
+                  <span className="fridge-brand">LITTLE FRESH</span>
+                  <span className="fridge-light" />
+                </div>
+
+                {/* INTERIOR */}
+                <div className="fridge-interior">
+
+                  {['top', 'middle', 'bottom'].map(shelf => (
+                    <div className="fridge-shelf" key={shelf}>
+                      <div className="food-row">
+
+                        {foods
+                          .filter(food => food.shelf === shelf)
+                          .map(food => (
+                            <button
+                              key={food.id}
+                              className="food-sprite"
+                              onClick={() => setSelectedFood(food)}
+                              aria-label={`View ${food.name}`}
+                            >
+                              <span className="food-emoji">
+                                {food.emoji}
+                              </span>
+                              <span className="food-name">
+                                {food.name}
+                              </span>
+                            </button>
+                          ))}
+
+                      </div>
+                    </div>
+                  ))}
+
+                  <div className="fridge-drawer">
+                    <span>🥬 FRESH DRAWER</span>
+                  </div>
+
+                </div>
+
+                {/* LEFT DOOR */}
+                <div className="fridge-door left-door">
+                  <div className="door-handle" />
+
+                  <div className="door-note shopping-note">
+                    <span>🛒 SHOPPING LIST</span>
+                    <p>□ Fresh milk</p>
+                    <p>□ Strawberries</p>
+                    <p>□ Bread</p>
+                  </div>
+
+                  <div className="door-note reminder-note">
+                    <span>📌 REMINDER</span>
+                    <p>Use the strawberries soon!</p>
+                  </div>
+
+                  <span className="door-magnet">⭐</span>
+                </div>
+
+                {/* RIGHT DOOR */}
+                <div className="fridge-door right-door">
+                  <div className="door-handle" />
+
+                  <div className="door-note message-note">
+                    <span>💌 LITTLE NOTE</span>
+                    <p>Good food, good mood!</p>
+                  </div>
+
+                  <div className="door-photo">
+                    <span>🏡</span>
+                    <small>HOME SWEET HOME</small>
+                  </div>
+
+                  <span className="door-magnet">🌷</span>
+                </div>
+
+              </div>
+            </div>
+
+            {/* OPEN / CLOSE CONTROL */}
+            <button
+              className="fridge-toggle"
+              onClick={() => setFridgeOpen(!fridgeOpen)}
+            >
+              {fridgeOpen ? '🚪 CLOSE FRIDGE' : '🚪 OPEN FRIDGE'}
+            </button>
+
+          </div>
+
+          <p className="fridge-instruction">
+            {fridgeOpen
+              ? 'Your food collection is waiting! Click an item to inspect it.'
+              : 'Open your fridge to see what is inside!'}
+          </p>
+
+          {/* ADD FOOD BUTTON */}
           <button
-            className="fridge-toggle"
-            onClick={() => setFridgeOpen(!fridgeOpen)}
+            className="add-food-button"
+            onClick={() => setShowAddFood(true)}
           >
-            {fridgeOpen ? '🚪 CLOSE FRIDGE' : '🚪 OPEN FRIDGE'}
+            ➕ ADD FOOD
           </button>
 
-        </div>
-
-        <p className="fridge-instruction">
-          {fridgeOpen
-            ? 'Your food collection is waiting! Click an item to inspect it.'
-            : 'Open your fridge to see what is inside!'}
-        </p>
-
-      </section>
+        </section>
       )}
 
+      {/* FOOD GRAVEYARD */}
       {activePage === 'Food Graveyard' && (
-  <section className="graveyard-section">
+        <section className="graveyard-section">
 
-    <div className="section-heading">
-      <div>
-        <span className="eyebrow">A LITTLE PLACE TO REMEMBER</span>
-        <h2>FOOD GRAVEYARD ⚰️</h2>
-      </div>
-
-      <span className="food-count">
-        🪦 {graveyard.length} ITEMS
-      </span>
-    </div>
-
-    <div className="graveyard-stats">
-      <div className="graveyard-stat">
-        <span>FOOD ITEMS WASTED</span>
-        <strong>{graveyard.length}</strong>
-      </div>
-
-      <div className="graveyard-stat">
-        <span>TOTAL QUANTITY WASTED</span>
-        <strong>
-          {graveyard.reduce(
-            (total, food) => total + food.quantity,
-            0
-          )}
-        </strong>
-      </div>
-    </div>
-
-    {graveyard.length === 0 ? (
-      <div className="graveyard-empty">
-        <span>🌱</span>
-        <h3>It's peaceful here!</h3>
-        <p>No food has been discarded yet.</p>
-        <p>Let's keep your little pantry waste-free!</p>
-      </div>
-    ) : (
-      <div className="graveyard-list">
-        {graveyard.map(food => (
-          <div className="graveyard-card" key={food.id}>
-            <span className="graveyard-emoji">
-              {food.emoji}
-            </span>
-
-            <div className="graveyard-info">
-              <h3>{food.name}</h3>
-              <p>{food.category}</p>
-              <small>
-                Discarded on: {food.discardedAt}
-              </small>
+          <div className="section-heading">
+            <div>
+              <span className="eyebrow">A LITTLE PLACE TO REMEMBER</span>
+              <h2>FOOD GRAVEYARD ⚰️</h2>
             </div>
 
-            <div className="graveyard-quantity">
-              <span>WASTED</span>
-              <strong>×{food.quantity}</strong>
+            <span className="food-count">
+              🪦 {graveyard.length} ITEMS
+            </span>
+          </div>
+
+          <div className="graveyard-stats">
+            <div className="graveyard-stat">
+              <span>FOOD ITEMS WASTED</span>
+              <strong>{graveyard.length}</strong>
+            </div>
+
+            <div className="graveyard-stat">
+              <span>TOTAL QUANTITY WASTED</span>
+              <strong>
+                {graveyard.reduce(
+                  (total, food) => total + food.quantity,
+                  0
+                )}
+              </strong>
             </div>
           </div>
-        ))}
-      </div>
-    )}
 
-  </section>
-)}
+          {graveyard.length === 0 ? (
+            <div className="graveyard-empty">
+              <span>🌱</span>
+              <h3>It's peaceful here!</h3>
+              <p>No food has been discarded yet.</p>
+              <p>Let's keep your little pantry waste-free!</p>
+            </div>
+          ) : (
+            <div className="graveyard-list">
+              {graveyard.map((food, index) => (
+                <div
+                  className="graveyard-card"
+                  key={`${food.id}-${index}`}
+                >
+                  <span className="graveyard-emoji">
+                    {food.emoji}
+                  </span>
 
+                  <div className="graveyard-info">
+                    <h3>{food.name}</h3>
+                    <p>{food.category}</p>
+                    <small>
+                      Discarded on: {food.discardedAt}
+                    </small>
+                  </div>
+
+                  <div className="graveyard-quantity">
+                    <span>WASTED</span>
+                    <strong>×{food.quantity}</strong>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+        </section>
+      )}
+
+      {/* ADD FOOD MODAL */}
+      {showAddFood && (
+        <div
+          className="modal-overlay"
+          onClick={() => setShowAddFood(false)}
+        >
+          <form
+            className="food-modal add-food-modal"
+            onSubmit={addFood}
+            onClick={event => event.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="modal-close"
+              onClick={() => setShowAddFood(false)}
+              aria-label="Close add food form"
+            >
+              ×
+            </button>
+
+            <div className="modal-header">
+              <span className="eyebrow">NEW FOOD ENTRY</span>
+              <span className="detail-emoji">🍱</span>
+              <h2>Add to Fridge</h2>
+              <span className="food-category">
+                Give your food a little home!
+              </span>
+            </div>
+
+            <div className="add-food-fields">
+
+              <label>
+                FOOD NAME
+                <input
+                  type="text"
+                  name="name"
+                  placeholder="e.g. Apples"
+                  required
+                />
+              </label>
+
+              <label>
+                CATEGORY
+                <select name="category" defaultValue="Other">
+                  <option value="Dairy">Dairy</option>
+                  <option value="Fruit">Fruit</option>
+                  <option value="Vegetable">Vegetable</option>
+                  <option value="Bakery">Bakery</option>
+                  <option value="Meat">Meat</option>
+                  <option value="Other">Other</option>
+                </select>
+              </label>
+
+              <label>
+                QUANTITY
+                <input
+                  type="number"
+                  name="quantity"
+                  min="1"
+                  defaultValue="1"
+                  required
+                />
+              </label>
+
+              <label>
+                PURCHASE DATE
+                <input
+                  type="date"
+                  name="purchaseDate"
+                  defaultValue={new Date().toLocaleDateString('en-CA')}
+                  required
+                />
+              </label>
+
+              <label>
+                EXPIRY DATE
+                <input
+                  type="date"
+                  name="expiryDate"
+                  min={new Date().toLocaleDateString('en-CA')}
+                  required
+                />
+              </label>
+
+              <label>
+                FRIDGE SHELF
+                <select name="shelf" defaultValue="middle">
+                  <option value="top">Top Shelf</option>
+                  <option value="middle">Middle Shelf</option>
+                  <option value="bottom">Bottom Shelf</option>
+                </select>
+              </label>
+
+            </div>
+
+            <div className="modal-actions">
+              <button type="submit" className="consume-button">
+                ➕ SAVE FOOD
+              </button>
+
+              <button
+                type="button"
+                className="discard-button"
+                onClick={() => setShowAddFood(false)}
+              >
+                CANCEL
+              </button>
+            </div>
+
+            <p className="modal-note">
+              EVERY LITTLE ITEM MATTERS!
+            </p>
+
+          </form>
+        </div>
+      )}
 
       {/* FOOD DETAILS MODAL */}
       {selectedFood && (
@@ -378,7 +598,6 @@ console.log('Food Graveyard:', graveyard)
 
             <div className="modal-body">
 
-              {/* QUANTITY CONTROLS */}
               <div className="modal-stat">
                 <span>QUANTITY</span>
 
@@ -401,7 +620,6 @@ console.log('Food Graveyard:', graveyard)
                 </div>
               </div>
 
-              {/* EXPIRY STATUS */}
               <div className="modal-stat">
                 <span>EXPIRY STATUS</span>
                 <strong>{selectedFood.expiry}</strong>

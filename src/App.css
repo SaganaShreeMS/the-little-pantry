@@ -1215,3 +1215,240 @@
     width: 90%;
   }
 }
+
+
+/* ==============================
+   EXPIRY RADAR
+============================== */
+
+.expiry-section {
+  width: 100%;
+  max-width: 1050px;
+  margin: 30px auto;
+  padding: 0 12px;
+  box-sizing: border-box;
+}
+
+.expiry-intro {
+  color: var(--deep-plum);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  margin: 12px 0 22px;
+}
+
+.expiry-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 22px 0 30px;
+}
+
+.expiry-summary-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 18px 10px;
+  background: var(--ivory);
+  border: 3px solid var(--deep-plum);
+  border-radius: 7px;
+  box-shadow: 4px 4px 0 var(--deep-plum);
+  text-align: center;
+}
+
+.expiry-summary-card > span {
+  font-size: 25px;
+}
+
+.expiry-summary-card strong {
+  font-family: 'Pixelify Sans', sans-serif;
+  font-size: 27px;
+  color: var(--deep-plum);
+}
+
+.expiry-summary-card small {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 8px;
+  color: var(--deep-plum);
+  line-height: 1.7;
+}
+
+.expired-summary {
+  background: #F9DDE0;
+}
+
+.soon-summary {
+  background: #FFF0CE;
+}
+
+.fresh-summary {
+  background: #DDF1DD;
+}
+
+.expiry-group {
+  margin: 24px 0;
+  padding: 17px;
+  background: var(--ivory);
+  border: 3px solid var(--deep-plum);
+  border-radius: 7px;
+  box-shadow: 4px 4px 0 var(--deep-plum);
+}
+
+.expiry-group-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 2px dashed #C9BEDA;
+}
+
+.expiry-group-heading h3 {
+  margin: 0;
+  color: var(--deep-plum);
+  font-family: 'Pixelify Sans', sans-serif;
+  font-size: 19px;
+}
+
+.expiry-group-heading > span {
+  color: var(--deep-plum);
+  font-family: 'Press Start 2P', cursive;
+  font-size: 8px;
+}
+
+.expired-group {
+  border-left: 7px solid #D77C88;
+}
+
+.soon-group {
+  border-left: 7px solid #E5B65F;
+}
+
+.fresh-group {
+  border-left: 7px solid #8DBB91;
+}
+
+.expiry-food-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.expiry-food-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px;
+  background: #fff;
+  border: 2px solid #D8CEE5;
+  border-radius: 5px;
+  color: var(--deep-plum);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.expiry-food-card:hover {
+  transform: translateX(3px);
+  border-color: var(--lavender);
+}
+
+.expiry-food-emoji {
+  font-size: 29px;
+  min-width: 38px;
+  text-align: center;
+}
+
+.expiry-food-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.expiry-food-info strong {
+  font-family: 'Pixelify Sans', sans-serif;
+  font-size: 16px;
+}
+
+.expiry-food-info small {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  color: #766B86;
+}
+
+.expiry-food-date {
+  font-family: 'Pixelify Sans', sans-serif;
+  font-size: 13px;
+  text-align: right;
+}
+
+.expired-group .expiry-food-date {
+  color: #B64F61;
+}
+
+.soon-group .expiry-food-date {
+  color: #A36D16;
+}
+
+.fresh-group .expiry-food-date {
+  color: #4C8954;
+}
+
+.expiry-empty {
+  margin: 8px 0;
+  padding: 14px;
+  color: #766B86;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  text-align: center;
+  background: #F8F2F8;
+  border-radius: 5px;
+}
+
+@media (max-width: 600px) {
+  .expiry-summary {
+    gap: 9px;
+  }
+
+  .expiry-summary-card {
+    padding: 13px 5px;
+  }
+
+  .expiry-summary-card small {
+    font-size: 6px;
+  }
+
+  .expiry-group {
+    padding: 12px;
+  }
+
+  .expiry-group-heading h3 {
+    font-size: 16px;
+  }
+
+  .expiry-food-card {
+    gap: 8px;
+    padding: 9px;
+  }
+
+  .expiry-food-emoji {
+    font-size: 24px;
+    min-width: 28px;
+  }
+
+  .expiry-food-info strong {
+    font-size: 14px;
+  }
+
+  .expiry-food-info small {
+    font-size: 10px;
+  }
+
+  .expiry-food-date {
+    font-size: 11px;
+  }
+}

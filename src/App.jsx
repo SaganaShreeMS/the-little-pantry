@@ -2,13 +2,122 @@
 import { useState } from 'react'
 import './App.css'
 
+// GET TODAY'S DATE IN YYYY-MM-DD FORMAT
+const getDateString = (offset = 0) => {
+  const date = new Date()
+  date.setHours(0, 0, 0, 0)
+  date.setDate(date.getDate() + offset)
+
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+
+  return `${year}-${month}-${day}`
+}
+
+// CALCULATE DAYS LEFT UNTIL EXPIRY
+const getExpiryInfo = (expiryDate) => {
+  if (!expiryDate) {
+    return { daysLeft: null, label: 'No expiry date', status: 'unknown' }
+  }
+
+  const [year, month, day] = expiryDate.split('-').map(Number)
+  const expiry = new Date(year, month - 1, day)
+  const today = new Date()
+
+  today.setHours(0, 0, 0, 0)
+
+  const difference = Math.round(
+    (expiry.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)
+  )
+
+  if (difference < 0) {
+    return {
+      daysLeft: difference,
+      label: `Expired ${Math.abs(difference)} days ago`,
+      status: 'expired'
+    }
+  }
+
+  if (difference === 0) {
+    return {
+      daysLeft: 0,
+      label: 'Expires today',
+      status: 'soon'
+    }
+  }
+
+  if (difference <= 3) {
+    return {
+      daysLeft: difference,
+      label: `${difference} ${difference === 1 ? 'day' : 'days'} left`,
+      status: 'soon'
+    }
+  }
+
+  return {
+    daysLeft: difference,
+    label: `${difference} days left`,
+    status: 'fresh'
+  }
+}
+
+// STARTING FOOD COLLECTION
 const initialFoods = [
-  { id: 1, name: 'Milk', emoji: '🥛', category: 'Dairy', quantity: 1, expiry: '2 days left', shelf: 'top' },
-  { id: 2, name: 'Cheese', emoji: '🧀', category: 'Dairy', quantity: 2, expiry: '5 days left', shelf: 'top' },
-  { id: 3, name: 'Strawberries', emoji: '🍓', category: 'Fruit', quantity: 1, expiry: '1 day left', shelf: 'middle' },
-  { id: 4, name: 'Carrot', emoji: '🥕', category: 'Vegetable', quantity: 4, expiry: '6 days left', shelf: 'middle' },
-  { id: 5, name: 'Eggs', emoji: '🥚', category: 'Dairy', quantity: 6, expiry: '8 days left', shelf: 'bottom' },
-  { id: 6, name: 'Bread', emoji: '🍞', category: 'Bakery', quantity: 1, expiry: '3 days left', shelf: 'bottom' },
+  {
+    id: 1,
+    name: 'Milk',
+    emoji: '🥛',
+    category: 'Dairy',
+    quantity: 1,
+    expiryDate: getDateString(2),
+    shelf: 'top'
+  },
+  {
+    id: 2,
+    name: 'Cheese',
+    emoji: '🧀',
+    category: 'Dairy',
+    quantity: 2,
+    expiryDate: getDateString(5),
+    shelf: 'top'
+  },
+  {
+    id: 3,
+    name: 'Strawberries',
+    emoji: '🍓',
+    category: 'Fruit',
+    quantity: 1,
+    expiryDate: getDateString(1),
+    shelf: 'middle'
+  },
+  {
+    id: 4,
+    name: 'Carrot',
+    emoji: '🥕',
+    category: 'Vegetable',
+    quantity: 4,
+    expiryDate: getDateString(6),
+    shelf: 'middle'
+  },
+  {
+    id: 5,
+    name: 'Eggs',
+    emoji: '🥚',
+    category: 'Dairy',
+    quantity: 6,
+    expiryDate: getDateString(8),
+    shelf: 'bottom'
+  },
+  {
+    id: 6,
+    name: 'Bread',
+    emoji: '🍞',
+    category: 'Bakery',
+    quantity: 1,
+    expiryDate: getDateString(3),
+    shelf: 'bottom'
+  },
 ]
 
 function App() {
@@ -101,82 +210,99 @@ function App() {
 
     if (!name || quantity < 1 || !purchaseDate || !expiryDate) return
 
-    const today = new Date()
-
-    const todayUTC = Date.UTC(
-      today.getFullYear(),
-      today.getMonth(),
-      today.getDate()
-    )
-
-    const expiryUTC = new Date(`${expiryDate}T00:00:00Z`).getTime()
-
-    const daysLeft = Math.ceil(
-      (expiryUTC - todayUTC) / (1000 * 60 * 60 * 24)
-    )
-
     const foodEmojis = {
-  milk: '🥛',
-  cheese: '🧀',
-  yogurt: '🥣',
-  curd: '🥣',
-  butter: '🧈',
-  banana: '🍌',
-  bananas: '🍌',
-  apple: '🍎',
-  apples: '🍎',
-  strawberry: '🍓',
-  strawberries: '🍓',
-  orange: '🍊',
-  oranges: '🍊',
-  grapes: '🍇',
-  mango: '🥭',
-  mangoes: '🥭',
-  carrot: '🥕',
-  carrots: '🥕',
-  tomato: '🍅',
-  tomatoes: '🍅',
-  potato: '🥔',
-  potatoes: '🥔',
-  broccoli: '🥦',
-  bread: '🍞',
-  egg: '🥚',
-  eggs: '🥚',
-  chicken: '🍗',
-  fish: '🐟'
-}
+      milk: '🥛',
+      cheese: '🧀',
+      yogurt: '🥣',
+      curd: '🥣',
+      butter: '🧈',
+      banana: '🍌',
+      bananas: '🍌',
+      apple: '🍎',
+      apples: '🍎',
+      strawberry: '🍓',
+      strawberries: '🍓',
+      orange: '🍊',
+      oranges: '🍊',
+      grapes: '🍇',
+      mango: '🥭',
+      mangoes: '🥭',
+      carrot: '🥕',
+      carrots: '🥕',
+      tomato: '🍅',
+      tomatoes: '🍅',
+      potato: '🥔',
+      potatoes: '🥔',
+      broccoli: '🥦',
+      bread: '🍞',
+      egg: '🥚',
+      eggs: '🥚',
+      chicken: '🍗',
+      fish: '🐟'
+    }
 
-const categoryEmojis = {
-  Dairy: '🥛',
-  Fruit: '🍓',
-  Vegetable: '🥕',
-  Bakery: '🍞',
-  Meat: '🥩',
-  Other: '🍱'
-}
+    const categoryEmojis = {
+      Dairy: '🥛',
+      Fruit: '🍓',
+      Vegetable: '🥕',
+      Bakery: '🍞',
+      Meat: '🥩',
+      Other: '🍱'
+    }
 
     const newItem = {
       id: Date.now(),
       name,
       emoji:
-      foodEmojis[name.toLowerCase()] ||
-      categoryEmojis[category] ||
-      '🍱',
+        foodEmojis[name.toLowerCase()] ||
+        categoryEmojis[category] ||
+        '🍱',
       category,
       quantity,
       purchaseDate,
       expiryDate,
-      expiry:
-        daysLeft < 0
-          ? `Expired ${Math.abs(daysLeft)} days ago`
-          : daysLeft === 0
-            ? 'Expires today'
-            : `${daysLeft} days left`,
       shelf
     }
 
     setFoods(currentFoods => [...currentFoods, newItem])
     setShowAddFood(false)
+  }
+
+  // EXPIRY RADAR GROUPS
+  const expiredFoods = foods.filter(
+    food => getExpiryInfo(food.expiryDate).status === 'expired'
+  )
+
+  const soonFoods = foods.filter(
+    food => getExpiryInfo(food.expiryDate).status === 'soon'
+  )
+
+  const freshFoods = foods.filter(
+    food => getExpiryInfo(food.expiryDate).status === 'fresh'
+  )
+
+  // REUSABLE EXPIRY FOOD CARD
+  const renderExpiryCard = (food) => {
+    const expiryInfo = getExpiryInfo(food.expiryDate)
+
+    return (
+      <button
+        className="expiry-food-card"
+        key={food.id}
+        onClick={() => setSelectedFood(food)}
+      >
+        <span className="expiry-food-emoji">{food.emoji}</span>
+
+        <span className="expiry-food-info">
+          <strong>{food.name}</strong>
+          <small>{food.category} · Quantity: {food.quantity}</small>
+        </span>
+
+        <span className="expiry-food-date">
+          {expiryInfo.label}
+        </span>
+      </button>
+    )
   }
 
   return (
@@ -264,7 +390,6 @@ const categoryEmojis = {
 
             <div className={`fridge ${fridgeOpen ? 'is-open' : ''}`}>
 
-              {/* FRIDGE BODY */}
               <div className="fridge-body">
 
                 <div className="fridge-top">
@@ -272,7 +397,6 @@ const categoryEmojis = {
                   <span className="fridge-light" />
                 </div>
 
-                {/* INTERIOR */}
                 <div className="fridge-interior">
 
                   {['top', 'middle', 'bottom'].map(shelf => (
@@ -346,7 +470,6 @@ const categoryEmojis = {
               </div>
             </div>
 
-            {/* OPEN / CLOSE CONTROL */}
             <button
               className="fridge-toggle"
               onClick={() => setFridgeOpen(!fridgeOpen)}
@@ -362,13 +485,111 @@ const categoryEmojis = {
               : 'Open your fridge to see what is inside!'}
           </p>
 
-          {/* ADD FOOD BUTTON */}
           <button
             className="add-food-button"
             onClick={() => setShowAddFood(true)}
           >
             ➕ ADD FOOD
           </button>
+
+        </section>
+      )}
+
+      {/* EXPIRY RADAR */}
+      {activePage === 'Expiry Radar' && (
+        <section className="expiry-section">
+
+          <div className="section-heading">
+            <div>
+              <span className="eyebrow">KEEP AN EYE ON YOUR FOOD</span>
+              <h2>EXPIRY RADAR 📡</h2>
+            </div>
+
+            <span className="food-count">
+              🥑 {foods.length} ITEMS TRACKED
+            </span>
+          </div>
+
+          <p className="expiry-intro">
+            A little reminder to enjoy your food before it goes bad!
+          </p>
+
+          {/* EXPIRY SUMMARY */}
+          <div className="expiry-summary">
+
+            <div className="expiry-summary-card expired-summary">
+              <span>⚠️</span>
+              <strong>{expiredFoods.length}</strong>
+              <small>EXPIRED</small>
+            </div>
+
+            <div className="expiry-summary-card soon-summary">
+              <span>⏳</span>
+              <strong>{soonFoods.length}</strong>
+              <small>EXPIRING SOON</small>
+            </div>
+
+            <div className="expiry-summary-card fresh-summary">
+              <span>🌱</span>
+              <strong>{freshFoods.length}</strong>
+              <small>FRESH</small>
+            </div>
+
+          </div>
+
+          {/* EXPIRED FOODS */}
+          <div className="expiry-group expired-group">
+            <div className="expiry-group-heading">
+              <h3>⚠️ Already expired</h3>
+              <span>{expiredFoods.length} ITEMS</span>
+            </div>
+
+            {expiredFoods.length === 0 ? (
+              <p className="expiry-empty">
+                Nothing expired. That's lovely! 🌷
+              </p>
+            ) : (
+              <div className="expiry-food-list">
+                {expiredFoods.map(renderExpiryCard)}
+              </div>
+            )}
+          </div>
+
+          {/* EXPIRING SOON */}
+          <div className="expiry-group soon-group">
+            <div className="expiry-group-heading">
+              <h3>⏳ Expiring soon</h3>
+              <span>{soonFoods.length} ITEMS</span>
+            </div>
+
+            {soonFoods.length === 0 ? (
+              <p className="expiry-empty">
+                Nothing needs urgent attention right now!
+              </p>
+            ) : (
+              <div className="expiry-food-list">
+                {soonFoods.map(renderExpiryCard)}
+              </div>
+            )}
+          </div>
+
+          {/* FRESH FOODS */}
+          <div className="expiry-group fresh-group">
+            <div className="expiry-group-heading">
+              <h3>🌱 Still fresh</h3>
+              <span>{freshFoods.length} ITEMS</span>
+            </div>
+
+            {freshFoods.length === 0 ? (
+              <p className="expiry-empty">
+                No fresh items at the moment.
+              </p>
+            ) : (
+              <div className="expiry-food-list">
+                {freshFoods.map(renderExpiryCard)}
+              </div>
+            )}
+          </div>
 
         </section>
       )}
@@ -512,7 +733,8 @@ const categoryEmojis = {
                 <input
                   type="date"
                   name="purchaseDate"
-                  defaultValue={new Date().toLocaleDateString('en-CA')}
+                  defaultValue={getDateString()}
+                  max={getDateString()}
                   required
                 />
               </label>
@@ -522,7 +744,7 @@ const categoryEmojis = {
                 <input
                   type="date"
                   name="expiryDate"
-                  min={new Date().toLocaleDateString('en-CA')}
+                  min={getDateString()}
                   required
                 />
               </label>
@@ -622,7 +844,9 @@ const categoryEmojis = {
 
               <div className="modal-stat">
                 <span>EXPIRY STATUS</span>
-                <strong>{selectedFood.expiry}</strong>
+                <strong>
+                  {getExpiryInfo(selectedFood.expiryDate).label}
+                </strong>
               </div>
 
             </div>

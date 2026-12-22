@@ -1,8 +1,7 @@
 
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import './App.css'
 
-// GET TODAY'S DATE IN YYYY-MM-DD FORMAT
 const getDateString = (offset = 0) => {
   const date = new Date()
   date.setHours(0, 0, 0, 0)
@@ -15,7 +14,6 @@ const getDateString = (offset = 0) => {
   return `${year}-${month}-${day}`
 }
 
-// CALCULATE DAYS LEFT UNTIL EXPIRY
 const getExpiryInfo = (expiryDate) => {
   if (!expiryDate) {
     return { daysLeft: null, label: 'No expiry date', status: 'unknown' }
@@ -24,7 +22,6 @@ const getExpiryInfo = (expiryDate) => {
   const [year, month, day] = expiryDate.split('-').map(Number)
   const expiry = new Date(year, month - 1, day)
   const today = new Date()
-
   today.setHours(0, 0, 0, 0)
 
   const difference = Math.round(
@@ -62,62 +59,13 @@ const getExpiryInfo = (expiryDate) => {
   }
 }
 
-// STARTING FOOD COLLECTION
 const initialFoods = [
-  {
-    id: 1,
-    name: 'Milk',
-    emoji: '🥛',
-    category: 'Dairy',
-    quantity: 1,
-    expiryDate: getDateString(2),
-    shelf: 'top'
-  },
-  {
-    id: 2,
-    name: 'Cheese',
-    emoji: '🧀',
-    category: 'Dairy',
-    quantity: 2,
-    expiryDate: getDateString(5),
-    shelf: 'top'
-  },
-  {
-    id: 3,
-    name: 'Strawberries',
-    emoji: '🍓',
-    category: 'Fruit',
-    quantity: 1,
-    expiryDate: getDateString(1),
-    shelf: 'middle'
-  },
-  {
-    id: 4,
-    name: 'Carrot',
-    emoji: '🥕',
-    category: 'Vegetable',
-    quantity: 4,
-    expiryDate: getDateString(6),
-    shelf: 'middle'
-  },
-  {
-    id: 5,
-    name: 'Eggs',
-    emoji: '🥚',
-    category: 'Dairy',
-    quantity: 6,
-    expiryDate: getDateString(8),
-    shelf: 'bottom'
-  },
-  {
-    id: 6,
-    name: 'Bread',
-    emoji: '🍞',
-    category: 'Bakery',
-    quantity: 1,
-    expiryDate: getDateString(3),
-    shelf: 'bottom'
-  },
+  { id: 1, name: 'Milk', emoji: '🥛', category: 'Dairy', quantity: 1, expiryDate: getDateString(2), shelf: 'top' },
+  { id: 2, name: 'Cheese', emoji: '🧀', category: 'Dairy', quantity: 2, expiryDate: getDateString(5), shelf: 'top' },
+  { id: 3, name: 'Strawberries', emoji: '🍓', category: 'Fruit', quantity: 1, expiryDate: getDateString(1), shelf: 'middle' },
+  { id: 4, name: 'Carrot', emoji: '🥕', category: 'Vegetable', quantity: 4, expiryDate: getDateString(6), shelf: 'middle' },
+  { id: 5, name: 'Eggs', emoji: '🥚', category: 'Dairy', quantity: 6, expiryDate: getDateString(8), shelf: 'bottom' },
+  { id: 6, name: 'Bread', emoji: '🍞', category: 'Bakery', quantity: 1, expiryDate: getDateString(3), shelf: 'bottom' },
 ]
 
 function App() {
@@ -127,6 +75,18 @@ function App() {
   const [activePage, setActivePage] = useState('My Fridge')
   const [fridgeOpen, setFridgeOpen] = useState(false)
   const [showAddFood, setShowAddFood] = useState(false)
+
+  // ACHIEVEMENT TRACKING
+  const [totalAdded, setTotalAdded] = useState(0)
+  const [totalConsumed, setTotalConsumed] = useState(0)
+  const [totalDiscarded, setTotalDiscarded] = useState(0)
+
+  // ACHIEVEMENT POPUP QUEUE
+  const [achievementPopups, setAchievementPopups] = useState([])
+
+  // Fresh Keeper is already unlocked when the app starts.
+  // Prevent a notification from appearing on initial loading.
+  const previousUnlockedRef = useRef(new Set([5]))
 
   const navigation = [
     'My Fridge',
@@ -142,7 +102,6 @@ function App() {
     if (!selectedFood) return
 
     const updatedQuantity = selectedFood.quantity + change
-
     if (updatedQuantity < 1) return
 
     setFoods(currentFoods =>
@@ -163,6 +122,8 @@ function App() {
   const consumeFood = () => {
     if (!selectedFood) return
 
+    setTotalConsumed(current => current + 1)
+
     setFoods(currentFoods =>
       currentFoods
         .map(food =>
@@ -179,6 +140,8 @@ function App() {
   // DISCARD FOOD
   const discardFood = () => {
     if (!selectedFood) return
+
+    setTotalDiscarded(current => current + selectedFood.quantity)
 
     setGraveyard(currentGraveyard => [
       ...currentGraveyard,
@@ -265,6 +228,7 @@ function App() {
     }
 
     setFoods(currentFoods => [...currentFoods, newItem])
+    setTotalAdded(current => current + 1)
     setShowAddFood(false)
   }
 
@@ -280,6 +244,95 @@ function App() {
   const freshFoods = foods.filter(
     food => getExpiryInfo(food.expiryDate).status === 'fresh'
   )
+
+  // ACHIEVEMENT DEFINITIONS
+  const achievements = [
+    {
+      id: 1,
+      title: 'First Addition',
+      description: 'Add your very first food to the fridge.',
+      emoji: '🌱',
+      progress: Math.min(totalAdded, 1),
+      target: 1,
+      unlocked: totalAdded >= 1
+    },
+    {
+      id: 2,
+      title: 'Pantry Collector',
+      description: 'Add 5 different food entries to your pantry.',
+      emoji: '🧺',
+      progress: Math.min(totalAdded, 5),
+      target: 5,
+      unlocked: totalAdded >= 5
+    },
+    {
+      id: 3,
+      title: 'First Bite',
+      description: 'Consume your first portion of food.',
+      emoji: '🍽️',
+      progress: Math.min(totalConsumed, 1),
+      target: 1,
+      unlocked: totalConsumed >= 1
+    },
+    {
+      id: 4,
+      title: 'Mindful Muncher',
+      description: 'Consume 10 portions of food.',
+      emoji: '💜',
+      progress: Math.min(totalConsumed, 10),
+      target: 10,
+      unlocked: totalConsumed >= 10
+    },
+    {
+      id: 5,
+      title: 'Fresh Keeper',
+      description: 'Keep your fridge free of expired food.',
+      emoji: '🌷',
+      progress: foods.length > 0 && expiredFoods.length === 0 ? 1 : 0,
+      target: 1,
+      unlocked: foods.length > 0 && expiredFoods.length === 0
+    },
+    {
+      id: 6,
+      title: 'Waste Reducer',
+      description: 'Consume 5 portions without discarding food.',
+      emoji: '♻️',
+      progress: totalDiscarded === 0 ? Math.min(totalConsumed, 5) : 0,
+      target: 5,
+      unlocked: totalConsumed >= 5 && totalDiscarded === 0
+    }
+  ]
+
+  const unlockedAchievements = achievements.filter(
+    achievement => achievement.unlocked
+  ).length
+
+  // DETECT NEWLY UNLOCKED ACHIEVEMENTS
+  useEffect(() => {
+    const newlyUnlocked = achievements.filter(
+      achievement =>
+        achievement.unlocked &&
+        !previousUnlockedRef.current.has(achievement.id)
+    )
+
+    if (newlyUnlocked.length > 0) {
+      setAchievementPopups(current => [
+        ...current,
+        ...newlyUnlocked
+      ])
+    }
+
+    previousUnlockedRef.current = new Set(
+      achievements
+        .filter(achievement => achievement.unlocked)
+        .map(achievement => achievement.id)
+    )
+  }, [totalAdded, totalConsumed, totalDiscarded, foods])
+
+  // DISMISS CURRENT ACHIEVEMENT POPUP
+  const dismissAchievementPopup = () => {
+    setAchievementPopups(current => current.slice(1))
+  }
 
   // REUSABLE EXPIRY FOOD CARD
   const renderExpiryCard = (food) => {
@@ -307,6 +360,42 @@ function App() {
 
   return (
     <main className="game-shell">
+
+      {/* ACHIEVEMENT UNLOCK NOTIFICATION */}
+      {achievementPopups.length > 0 && (
+        <div
+          className="achievement-toast-container"
+          aria-live="polite"
+        >
+          <div className="achievement-toast">
+
+            <button
+              className="achievement-toast-close"
+              onClick={dismissAchievementPopup}
+              aria-label="Dismiss achievement notification"
+            >
+              ×
+            </button>
+
+            <span className="achievement-toast-label">
+              🏆 ACHIEVEMENT UNLOCKED!
+            </span>
+
+            <span className="achievement-toast-emoji">
+              {achievementPopups[0].emoji}
+            </span>
+
+            <h3>{achievementPopups[0].title}</h3>
+
+            <p>{achievementPopups[0].description}</p>
+
+            <span className="achievement-toast-reward">
+              ✨ WELL DONE, PANTRY STAR! ✨
+            </span>
+
+          </div>
+        </div>
+      )}
 
       {/* HEADER */}
       <header className="game-header">
@@ -389,7 +478,6 @@ function App() {
           <div className="fridge-stage">
 
             <div className={`fridge ${fridgeOpen ? 'is-open' : ''}`}>
-
               <div className="fridge-body">
 
                 <div className="fridge-top">
@@ -398,11 +486,9 @@ function App() {
                 </div>
 
                 <div className="fridge-interior">
-
                   {['top', 'middle', 'bottom'].map(shelf => (
                     <div className="fridge-shelf" key={shelf}>
                       <div className="food-row">
-
                         {foods
                           .filter(food => food.shelf === shelf)
                           .map(food => (
@@ -412,15 +498,10 @@ function App() {
                               onClick={() => setSelectedFood(food)}
                               aria-label={`View ${food.name}`}
                             >
-                              <span className="food-emoji">
-                                {food.emoji}
-                              </span>
-                              <span className="food-name">
-                                {food.name}
-                              </span>
+                              <span className="food-emoji">{food.emoji}</span>
+                              <span className="food-name">{food.name}</span>
                             </button>
                           ))}
-
                       </div>
                     </div>
                   ))}
@@ -428,10 +509,8 @@ function App() {
                   <div className="fridge-drawer">
                     <span>🥬 FRESH DRAWER</span>
                   </div>
-
                 </div>
 
-                {/* LEFT DOOR */}
                 <div className="fridge-door left-door">
                   <div className="door-handle" />
 
@@ -450,7 +529,6 @@ function App() {
                   <span className="door-magnet">⭐</span>
                 </div>
 
-                {/* RIGHT DOOR */}
                 <div className="fridge-door right-door">
                   <div className="door-handle" />
 
@@ -514,9 +592,7 @@ function App() {
             A little reminder to enjoy your food before it goes bad!
           </p>
 
-          {/* EXPIRY SUMMARY */}
           <div className="expiry-summary">
-
             <div className="expiry-summary-card expired-summary">
               <span>⚠️</span>
               <strong>{expiredFoods.length}</strong>
@@ -534,10 +610,8 @@ function App() {
               <strong>{freshFoods.length}</strong>
               <small>FRESH</small>
             </div>
-
           </div>
 
-          {/* EXPIRED FOODS */}
           <div className="expiry-group expired-group">
             <div className="expiry-group-heading">
               <h3>⚠️ Already expired</h3>
@@ -545,9 +619,7 @@ function App() {
             </div>
 
             {expiredFoods.length === 0 ? (
-              <p className="expiry-empty">
-                Nothing expired. That's lovely! 🌷
-              </p>
+              <p className="expiry-empty">Nothing expired. That's lovely! 🌷</p>
             ) : (
               <div className="expiry-food-list">
                 {expiredFoods.map(renderExpiryCard)}
@@ -555,7 +627,6 @@ function App() {
             )}
           </div>
 
-          {/* EXPIRING SOON */}
           <div className="expiry-group soon-group">
             <div className="expiry-group-heading">
               <h3>⏳ Expiring soon</h3>
@@ -563,9 +634,7 @@ function App() {
             </div>
 
             {soonFoods.length === 0 ? (
-              <p className="expiry-empty">
-                Nothing needs urgent attention right now!
-              </p>
+              <p className="expiry-empty">Nothing needs urgent attention right now!</p>
             ) : (
               <div className="expiry-food-list">
                 {soonFoods.map(renderExpiryCard)}
@@ -573,7 +642,6 @@ function App() {
             )}
           </div>
 
-          {/* FRESH FOODS */}
           <div className="expiry-group fresh-group">
             <div className="expiry-group-heading">
               <h3>🌱 Still fresh</h3>
@@ -581,14 +649,98 @@ function App() {
             </div>
 
             {freshFoods.length === 0 ? (
-              <p className="expiry-empty">
-                No fresh items at the moment.
-              </p>
+              <p className="expiry-empty">No fresh items at the moment.</p>
             ) : (
               <div className="expiry-food-list">
                 {freshFoods.map(renderExpiryCard)}
               </div>
             )}
+          </div>
+
+        </section>
+      )}
+
+      {/* ACHIEVEMENTS */}
+      {activePage === 'Achievements' && (
+        <section className="achievements-section">
+
+          <div className="section-heading">
+            <div>
+              <span className="eyebrow">LITTLE STEPS, BIG WINS</span>
+              <h2>YOUR ACHIEVEMENTS 🏆</h2>
+            </div>
+
+            <span className="food-count">
+              🏅 {unlockedAchievements}/{achievements.length} UNLOCKED
+            </span>
+          </div>
+
+          <div className="achievement-overview">
+            <div className="achievement-trophy">🏆</div>
+
+            <div className="achievement-overview-info">
+              <h3>Keep growing, pantry star!</h3>
+              <p>
+                Every little action makes your pantry a happier place.
+              </p>
+
+              <div className="achievement-progress-track">
+                <div
+                  className="achievement-progress-fill"
+                  style={{
+                    width: `${(unlockedAchievements / achievements.length) * 100}%`
+                  }}
+                />
+              </div>
+
+              <small>
+                {unlockedAchievements} of {achievements.length} achievements unlocked
+              </small>
+            </div>
+          </div>
+
+          <div className="achievement-grid">
+            {achievements.map(achievement => {
+              const progressPercent =
+                (achievement.progress / achievement.target) * 100
+
+              return (
+                <div
+                  className={`achievement-card ${
+                    achievement.unlocked ? 'unlocked' : 'locked'
+                  }`}
+                  key={achievement.id}
+                >
+                  <div className="achievement-card-top">
+                    <span className="achievement-emoji">
+                      {achievement.unlocked ? achievement.emoji : '🔒'}
+                    </span>
+
+                    <span className={`achievement-status ${
+                      achievement.unlocked ? 'status-unlocked' : 'status-locked'
+                    }`}>
+                      {achievement.unlocked ? 'UNLOCKED' : 'LOCKED'}
+                    </span>
+                  </div>
+
+                  <h3>{achievement.title}</h3>
+                  <p>{achievement.description}</p>
+
+                  <div className="achievement-card-progress">
+                    <div className="achievement-card-track">
+                      <div
+                        className="achievement-card-fill"
+                        style={{ width: `${progressPercent}%` }}
+                      />
+                    </div>
+
+                    <small>
+                      {achievement.progress}/{achievement.target}
+                    </small>
+                  </div>
+                </div>
+              )
+            })}
           </div>
 
         </section>
@@ -640,16 +792,12 @@ function App() {
                   className="graveyard-card"
                   key={`${food.id}-${index}`}
                 >
-                  <span className="graveyard-emoji">
-                    {food.emoji}
-                  </span>
+                  <span className="graveyard-emoji">{food.emoji}</span>
 
                   <div className="graveyard-info">
                     <h3>{food.name}</h3>
                     <p>{food.category}</p>
-                    <small>
-                      Discarded on: {food.discardedAt}
-                    </small>
+                    <small>Discarded on: {food.discardedAt}</small>
                   </div>
 
                   <div className="graveyard-quantity">
@@ -694,7 +842,6 @@ function App() {
             </div>
 
             <div className="add-food-fields">
-
               <label>
                 FOOD NAME
                 <input
@@ -757,7 +904,6 @@ function App() {
                   <option value="bottom">Bottom Shelf</option>
                 </select>
               </label>
-
             </div>
 
             <div className="modal-actions">
@@ -774,10 +920,7 @@ function App() {
               </button>
             </div>
 
-            <p className="modal-note">
-              EVERY LITTLE ITEM MATTERS!
-            </p>
-
+            <p className="modal-note">EVERY LITTLE ITEM MATTERS!</p>
           </form>
         </div>
       )}
@@ -801,25 +944,16 @@ function App() {
             </button>
 
             <div className="modal-header">
-              <span className="eyebrow">
-                FOOD FILE #{selectedFood.id}
-              </span>
+              <span className="eyebrow">FOOD FILE #{selectedFood.id}</span>
 
-              <span className="detail-emoji">
-                {selectedFood.emoji}
-              </span>
+              <span className="detail-emoji">{selectedFood.emoji}</span>
 
-              <h2 id="food-modal-title">
-                {selectedFood.name}
-              </h2>
+              <h2 id="food-modal-title">{selectedFood.name}</h2>
 
-              <span className="food-category">
-                {selectedFood.category}
-              </span>
+              <span className="food-category">{selectedFood.category}</span>
             </div>
 
             <div className="modal-body">
-
               <div className="modal-stat">
                 <span>QUANTITY</span>
 
@@ -848,28 +982,19 @@ function App() {
                   {getExpiryInfo(selectedFood.expiryDate).label}
                 </strong>
               </div>
-
             </div>
 
             <div className="modal-actions">
-              <button
-                className="consume-button"
-                onClick={consumeFood}
-              >
+              <button className="consume-button" onClick={consumeFood}>
                 🍽️ Consume
               </button>
 
-              <button
-                className="discard-button"
-                onClick={discardFood}
-              >
+              <button className="discard-button" onClick={discardFood}>
                 🗑️ Discard
               </button>
             </div>
 
-            <p className="modal-note">
-              YOUR FOOD, YOUR LITTLE HOME!
-            </p>
+            <p className="modal-note">YOUR FOOD, YOUR LITTLE HOME!</p>
           </div>
         </div>
       )}

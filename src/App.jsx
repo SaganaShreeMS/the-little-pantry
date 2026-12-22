@@ -84,6 +84,8 @@ function App() {
   const [shoppingItemPrompt, setShoppingItemPrompt] = useState(null)
   const [prefillFoodName, setPrefillFoodName] = useState('')
 
+  const [showHomeMessage, setShowHomeMessage] = useState(false)
+
   // ACHIEVEMENT TRACKING
   const [totalAdded, setTotalAdded] = useState(0)
   const [totalConsumed, setTotalConsumed] = useState(0)
@@ -602,10 +604,28 @@ const purchasedItems = shoppingItems.filter(item => item.purchased)
   <small>CLICK TO OPEN →</small>
 </button>
 
-                  <div className="door-note reminder-note">
-                    <span>📌 REMINDER</span>
-                    <p>Use the strawberries soon!</p>
-                  </div>
+                  <button
+                  className="door-note reminder-note"
+                  onClick={() => {
+                    setActivePage('Expiry Radar')
+                    setSelectedFood(null)
+                    setShowAddFood(false)
+                    setFridgeOpen(false)
+                  }}
+                  aria-label="Open expiry radar"
+                >
+                  <span>📌 REMINDER</span>
+
+                  {soonFoods.length > 0 ? (
+                    <p>
+                      {soonFoods[0].name} needs attention!
+                    </p>
+                  ) : (
+                    <p>Your food is looking fresh!</p>
+                  )}
+
+                  <small>CLICK TO VIEW →</small>
+                </button>
 
                   <span className="door-magnet">⭐</span>
                 </div>
@@ -618,10 +638,14 @@ const purchasedItems = shoppingItems.filter(item => item.purchased)
                     <p>Good food, good mood!</p>
                   </div>
 
-                  <div className="door-photo">
+                  <button
+                    className="door-photo"
+                    onClick={() => setShowHomeMessage(true)}
+                    aria-label="Open welcome home message"
+                  >
                     <span>🏡</span>
                     <small>HOME SWEET HOME</small>
-                  </div>
+                  </button>
 
                   <span className="door-magnet">🌷</span>
                 </div>
@@ -1025,71 +1049,125 @@ const purchasedItems = shoppingItems.filter(item => item.purchased)
         </section>
       )}
 
-      {/* ADD PURCHASED ITEM CONFIRMATION */}
-{shoppingItemPrompt && (
-  <div
-    className="modal-overlay"
-    onClick={() => setShoppingItemPrompt(null)}
-  >
-    <div
-      className="food-modal shopping-confirm-modal"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="shopping-confirm-title"
-      onClick={event => event.stopPropagation()}
-    >
-      <button
-        className="modal-close"
-        onClick={() => setShoppingItemPrompt(null)}
-        aria-label="Close confirmation"
-      >
-        ×
-      </button>
+      {/* WELCOME HOME POPUP */}
+        {showHomeMessage && (
+          <div
+            className="modal-overlay"
+            onClick={() => setShowHomeMessage(false)}
+          >
+            <div
+              className="food-modal welcome-home-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="welcome-home-title"
+              onClick={event => event.stopPropagation()}
+            >
+              <button
+                className="modal-close"
+                onClick={() => setShowHomeMessage(false)}
+                aria-label="Close welcome message"
+              >
+                ×
+              </button>
 
-      <div className="modal-header">
-        <span className="eyebrow">A LITTLE PANTRY UPDATE</span>
+              <div className="modal-header">
+                <span className="eyebrow">A LITTLE MESSAGE FOR YOU</span>
 
-        <span className="detail-emoji">🛍️</span>
+                <span className="detail-emoji">🏡</span>
 
-        <h2 id="shopping-confirm-title">
-          Shopping complete!
-        </h2>
+                <h2 id="welcome-home-title">Welcome Home!</h2>
 
-        <span className="food-category">
-          You picked up {shoppingItemPrompt.name}!
-        </span>
-      </div>
+                <span className="food-category">
+                  Your little pantry missed you!
+                </span>
+              </div>
 
-      <p className="shopping-confirm-message">
-        Would you like to add {shoppingItemPrompt.name} to your fridge?
-      </p>
+              <div className="welcome-message">
+                <span>🌷</span>
+                <p>
+                  Hey, you're home! Take a little break,
+                  grab something delicious and remember
+                  to take care of yourself.
+                </p>
+                <span>💜</span>
+              </div>
 
-      <div className="modal-actions">
-        <button
-          className="consume-button"
-          onClick={() => {
-            setPrefillFoodName(shoppingItemPrompt.name)
-            setShoppingItemPrompt(null)
-            setShowAddFood(true)
-          }}
-        >
-          🧊 YES, ADD TO FRIDGE
-        </button>
+              <button
+                className="consume-button welcome-close-button"
+                onClick={() => setShowHomeMessage(false)}
+              >
+                THANK YOU! ♡
+              </button>
 
-        <button
-          className="discard-button"
-          onClick={() => setShoppingItemPrompt(null)}
-        >
-          NOT NOW
-        </button>
-      </div>
+            </div>
+          </div>
+        )}
 
-      <p className="modal-note">
-        YOUR FOOD, YOUR LITTLE CHOICE!
-      </p>
-    </div>
-  </div>
-)}
+        {/* ADD PURCHASED ITEM CONFIRMATION */}
+        {shoppingItemPrompt && (
+          <div
+            className="modal-overlay"
+            onClick={() => setShoppingItemPrompt(null)}
+          >
+            <div
+              className="food-modal shopping-confirm-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="shopping-confirm-title"
+              onClick={event => event.stopPropagation()}
+            >
+              <button
+                className="modal-close"
+                onClick={() => setShoppingItemPrompt(null)}
+                aria-label="Close confirmation"
+              >
+                ×
+              </button>
+
+              <div className="modal-header">
+                <span className="eyebrow">A LITTLE PANTRY UPDATE</span>
+
+                <span className="detail-emoji">🛍️</span>
+
+                <h2 id="shopping-confirm-title">
+                  Shopping complete!
+                </h2>
+
+                <span className="food-category">
+                  You picked up {shoppingItemPrompt.name}!
+                </span>
+              </div>
+
+              <p className="shopping-confirm-message">
+                Would you like to add {shoppingItemPrompt.name} to your fridge?
+              </p>
+
+              <div className="modal-actions">
+                <button
+                  className="consume-button"
+                  onClick={() => {
+                    setPrefillFoodName(shoppingItemPrompt.name)
+                    setShoppingItemPrompt(null)
+                    setShowAddFood(true)
+                  }}
+                >
+                  🧊 YES, ADD TO FRIDGE
+                </button>
+
+                <button
+                  className="discard-button"
+                  onClick={() => setShoppingItemPrompt(null)}
+                >
+                  NOT NOW
+                </button>
+              </div>
+
+              <p className="modal-note">
+                YOUR FOOD, YOUR LITTLE CHOICE!
+              </p>
+            </div>
+          </div>
+        )}
 
       {/* ADD FOOD MODAL */}
       {showAddFood && (

@@ -1997,3 +1997,54 @@
 .shopping-confirm-modal .modal-actions button {
   width: 100%;
 }
+
+.reminder-note {
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  width: auto;
+}
+
+.reminder-note:hover {
+  transform: scale(1.03);
+}
+
+
+/* WELCOME HOME POPUP */
+
+.door-photo {
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  transition: transform 0.2s ease;
+}
+
+.door-photo:hover {
+  transform: scale(1.06) rotate(-2deg);
+}
+
+.welcome-message {
+  background: #fff4e6;
+  border: 2px dashed #e9a7c0;
+  border-radius: 10px;
+  padding: 20px;
+  margin: 22px 0;
+  text-align: center;
+}
+
+.welcome-message span {
+  font-size: 28px;
+}
+
+.welcome-message p {
+  color: #382c55;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  line-height: 1.7;
+  margin: 12px 0;
+}
+
+.welcome-close-button {
+  width: 100%;
+}

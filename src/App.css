@@ -1738,3 +1738,262 @@
     right: 16px;
   }
 }
+
+
+/* ========================================
+   SHOPPING LIST
+======================================== */
+
+.shopping-section {
+  margin-top: 32px;
+  padding-bottom: 30px;
+}
+
+.shopping-intro {
+  color: #756b88;
+  margin: 18px 0;
+  font-size: 15px;
+}
+
+.shopping-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.shopping-summary-card {
+  background: #fff4e6;
+  border: 3px solid #e9a7c0;
+  border-radius: 10px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 4px 4px 0 #382c55;
+}
+
+.shopping-summary-card span {
+  font-size: 25px;
+}
+
+.shopping-summary-card strong {
+  font-family: 'Pixelify Sans', sans-serif;
+  font-size: 30px;
+  color: #382c55;
+}
+
+.shopping-summary-card small {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 8px;
+  color: #8b82c8;
+}
+
+.shopping-add-form {
+  display: flex;
+  gap: 12px;
+  margin: 28px 0;
+}
+
+.shopping-add-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 15px;
+  border: 3px solid #a9b5e8;
+  border-radius: 8px;
+  background: #fff4e6;
+  color: #382c55;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  outline: none;
+}
+
+.shopping-add-form input:focus {
+  border-color: #8b82c8;
+}
+
+.shopping-add-form button {
+  padding: 12px 20px;
+  border: 3px solid #382c55;
+  border-radius: 8px;
+  background: #8b82c8;
+  color: white;
+  font-family: 'Press Start 2P', cursive;
+  font-size: 9px;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 #382c55;
+}
+
+.shopping-add-form button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.shopping-list-container {
+  background: #fff4e6;
+  border: 3px solid #a9b5e8;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 5px 5px 0 #382c55;
+}
+
+.shopping-list-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.shopping-list-heading h3 {
+  color: #382c55;
+  font-family: 'Pixelify Sans', sans-serif;
+  font-size: 22px;
+  margin: 0;
+}
+
+.shopping-list-heading > span {
+  color: #8b82c8;
+  font-family: 'Press Start 2P', cursive;
+  font-size: 8px;
+}
+
+.shopping-items {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.shopping-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  background: white;
+  border: 2px solid #e9a7c0;
+  border-radius: 8px;
+}
+
+.shopping-item-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #382c55;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.shopping-item-label input {
+  width: 18px;
+  height: 18px;
+  accent-color: #8b82c8;
+  cursor: pointer;
+}
+
+.shopping-delete {
+  border: none;
+  background: transparent;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.shopping-item.purchased {
+  opacity: 0.65;
+  background: #f3efff;
+}
+
+.shopping-item.purchased .shopping-item-label span {
+  text-decoration: line-through;
+  color: #8b82c8;
+}
+
+.shopping-purchased-section {
+  margin-top: 30px;
+  padding-top: 22px;
+  border-top: 2px dashed #e9a7c0;
+}
+
+.shopping-empty {
+  text-align: center;
+  padding: 35px 15px;
+  color: #756b88;
+}
+
+.shopping-empty > span {
+  font-size: 40px;
+}
+
+.shopping-empty h3 {
+  font-family: 'Pixelify Sans', sans-serif;
+  font-size: 22px;
+  color: #382c55;
+}
+
+.shopping-empty p {
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  .shopping-summary {
+    gap: 8px;
+  }
+
+  .shopping-summary-card {
+    padding: 12px 5px;
+  }
+
+  .shopping-summary-card strong {
+    font-size: 23px;
+  }
+
+  .shopping-summary-card small {
+    font-size: 7px;
+  }
+
+  .shopping-add-form {
+    flex-direction: column;
+  }
+
+  .shopping-add-form button {
+    min-height: 45px;
+  }
+
+  .shopping-list-container {
+    padding: 15px;
+  }
+}
+
+.shopping-note {
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  width: auto;
+}
+
+.shopping-note:hover {
+  transform: scale(1.03);
+}
+
+
+/* PURCHASED ITEM CONFIRMATION */
+
+.shopping-confirm-message {
+  text-align: center;
+  color: #756b88;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 20px 0 26px;
+}
+
+.shopping-confirm-modal .modal-actions {
+  flex-direction: column;
+}
+
+.shopping-confirm-modal .modal-actions button {
+  width: 100%;
+}

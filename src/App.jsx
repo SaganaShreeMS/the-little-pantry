@@ -76,6 +76,14 @@ function App() {
   const [fridgeOpen, setFridgeOpen] = useState(false)
   const [showAddFood, setShowAddFood] = useState(false)
 
+  // SHOPPING LIST
+  const [shoppingItems, setShoppingItems] = useState([])
+  const [newShoppingItem, setNewShoppingItem] = useState('')
+
+  // ADD PURCHASED ITEM TO FRIDGE PROMPT
+  const [shoppingItemPrompt, setShoppingItemPrompt] = useState(null)
+  const [prefillFoodName, setPrefillFoodName] = useState('')
+
   // ACHIEVEMENT TRACKING
   const [totalAdded, setTotalAdded] = useState(0)
   const [totalConsumed, setTotalConsumed] = useState(0)
@@ -89,11 +97,12 @@ function App() {
   const previousUnlockedRef = useRef(new Set([5]))
 
   const navigation = [
-    'My Fridge',
-    'Expiry Radar',
-    'Achievements',
-    'Food Graveyard',
-  ]
+  'My Fridge',
+  'Expiry Radar',
+  'Shopping List',
+  'Achievements',
+  'Food Graveyard',
+]
 
   const closeModal = () => setSelectedFood(null)
 
@@ -334,6 +343,58 @@ function App() {
     setAchievementPopups(current => current.slice(1))
   }
 
+  // ADD SHOPPING ITEM
+const addShoppingItem = (event) => {
+  event.preventDefault()
+
+  const name = newShoppingItem.trim()
+  if (!name) return
+
+  setShoppingItems(current => [
+    ...current,
+    {
+      id: Date.now(),
+      name,
+      purchased: false
+    }
+  ])
+
+  setNewShoppingItem('')
+}
+
+// TOGGLE PURCHASED STATUS
+const toggleShoppingItem = (id) => {
+  const item = shoppingItems.find(item => item.id === id)
+
+  if (!item) return
+
+  const willBePurchased = !item.purchased
+
+  setShoppingItems(current =>
+    current.map(shoppingItem =>
+      shoppingItem.id === id
+        ? { ...shoppingItem, purchased: willBePurchased }
+        : shoppingItem
+    )
+  )
+
+  // Ask whether the purchased item should be added to the fridge.
+  if (willBePurchased) {
+    setShoppingItemPrompt(item)
+  }
+}
+
+// REMOVE SHOPPING ITEM
+const removeShoppingItem = (id) => {
+  setShoppingItems(current =>
+    current.filter(item => item.id !== id)
+  )
+}
+
+// SHOPPING LIST COUNTS
+const pendingItems = shoppingItems.filter(item => !item.purchased)
+const purchasedItems = shoppingItems.filter(item => item.purchased)
+
   // REUSABLE EXPIRY FOOD CARD
   const renderExpiryCard = (food) => {
     const expiryInfo = getExpiryInfo(food.expiryDate)
@@ -514,12 +575,32 @@ function App() {
                 <div className="fridge-door left-door">
                   <div className="door-handle" />
 
-                  <div className="door-note shopping-note">
-                    <span>🛒 SHOPPING LIST</span>
-                    <p>□ Fresh milk</p>
-                    <p>□ Strawberries</p>
-                    <p>□ Bread</p>
-                  </div>
+                  <button
+  className="door-note shopping-note"
+  onClick={() => {
+    setActivePage('Shopping List')
+    setSelectedFood(null)
+    setShowAddFood(false)
+    setFridgeOpen(false)
+  }}
+  aria-label="Open shopping list"
+>
+  <span>🛒 SHOPPING LIST</span>
+
+  {pendingItems.length === 0 ? (
+    <p>Nothing to buy!</p>
+  ) : (
+    pendingItems.slice(0, 3).map(item => (
+      <p key={item.id}>□ {item.name}</p>
+    ))
+  )}
+
+  {pendingItems.length > 3 && (
+    <small>+{pendingItems.length - 3} more...</small>
+  )}
+
+  <small>CLICK TO OPEN →</small>
+</button>
 
                   <div className="door-note reminder-note">
                     <span>📌 REMINDER</span>
@@ -659,6 +740,138 @@ function App() {
 
         </section>
       )}
+
+      {/* SHOPPING LIST */}
+{activePage === 'Shopping List' && (
+  <section className="shopping-section">
+
+    <div className="section-heading">
+      <div>
+        <span className="eyebrow">A LITTLE LIST FOR YOUR NEXT TRIP</span>
+        <h2>SHOPPING LIST 🛒</h2>
+      </div>
+
+      <span className="food-count">
+        🧺 {pendingItems.length} TO BUY
+      </span>
+    </div>
+
+    <p className="shopping-intro">
+      Keep track of the little things your pantry needs!
+    </p>
+
+    <div className="shopping-summary">
+      <div className="shopping-summary-card">
+        <span>🛒</span>
+        <strong>{pendingItems.length}</strong>
+        <small>TO BUY</small>
+      </div>
+
+      <div className="shopping-summary-card">
+        <span>💜</span>
+        <strong>{purchasedItems.length}</strong>
+        <small>PURCHASED</small>
+      </div>
+
+      <div className="shopping-summary-card">
+        <span>🧺</span>
+        <strong>{shoppingItems.length}</strong>
+        <small>TOTAL ITEMS</small>
+      </div>
+    </div>
+
+    <form
+      className="shopping-add-form"
+      onSubmit={addShoppingItem}
+    >
+      <input
+        type="text"
+        placeholder="What do you need to buy?"
+        value={newShoppingItem}
+        onChange={event => setNewShoppingItem(event.target.value)}
+        maxLength={50}
+      />
+
+      <button type="submit" disabled={!newShoppingItem.trim()}>
+        ➕ ADD ITEM
+      </button>
+    </form>
+
+    <div className="shopping-list-container">
+
+      <div className="shopping-list-heading">
+        <h3>📝 Things to get</h3>
+        <span>{pendingItems.length} ITEMS</span>
+      </div>
+
+      {pendingItems.length === 0 ? (
+        <div className="shopping-empty">
+          <span>🌷</span>
+          <h3>Your shopping list is clear!</h3>
+          <p>Add something whenever your pantry needs a refill.</p>
+        </div>
+      ) : (
+        <div className="shopping-items">
+          {pendingItems.map(item => (
+            <div className="shopping-item" key={item.id}>
+              <label className="shopping-item-label">
+                <input
+                  type="checkbox"
+                  checked={item.purchased}
+                  onChange={() => toggleShoppingItem(item.id)}
+                />
+                <span>{item.name}</span>
+              </label>
+
+              <button
+                className="shopping-delete"
+                onClick={() => removeShoppingItem(item.id)}
+                aria-label={`Remove ${item.name}`}
+              >
+                🗑️
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {purchasedItems.length > 0 && (
+        <div className="shopping-purchased-section">
+          <div className="shopping-list-heading">
+            <h3>💜 Already picked up</h3>
+            <span>{purchasedItems.length} ITEMS</span>
+          </div>
+
+          <div className="shopping-items purchased-items">
+            {purchasedItems.map(item => (
+              <div className="shopping-item purchased" key={item.id}>
+                <label className="shopping-item-label">
+                  <input
+                    type="checkbox"
+                    checked={item.purchased}
+                    onChange={() => toggleShoppingItem(item.id)}
+                  />
+                  <span>{item.name}</span>
+                </label>
+
+                <button
+                  className="shopping-delete"
+                  onClick={() => removeShoppingItem(item.id)}
+                  aria-label={`Remove ${item.name}`}
+                >
+                  🗑️
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+    </div>
+
+  </section>
+)}
+
 
       {/* ACHIEVEMENTS */}
       {activePage === 'Achievements' && (
@@ -812,6 +1025,72 @@ function App() {
         </section>
       )}
 
+      {/* ADD PURCHASED ITEM CONFIRMATION */}
+{shoppingItemPrompt && (
+  <div
+    className="modal-overlay"
+    onClick={() => setShoppingItemPrompt(null)}
+  >
+    <div
+      className="food-modal shopping-confirm-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="shopping-confirm-title"
+      onClick={event => event.stopPropagation()}
+    >
+      <button
+        className="modal-close"
+        onClick={() => setShoppingItemPrompt(null)}
+        aria-label="Close confirmation"
+      >
+        ×
+      </button>
+
+      <div className="modal-header">
+        <span className="eyebrow">A LITTLE PANTRY UPDATE</span>
+
+        <span className="detail-emoji">🛍️</span>
+
+        <h2 id="shopping-confirm-title">
+          Shopping complete!
+        </h2>
+
+        <span className="food-category">
+          You picked up {shoppingItemPrompt.name}!
+        </span>
+      </div>
+
+      <p className="shopping-confirm-message">
+        Would you like to add {shoppingItemPrompt.name} to your fridge?
+      </p>
+
+      <div className="modal-actions">
+        <button
+          className="consume-button"
+          onClick={() => {
+            setPrefillFoodName(shoppingItemPrompt.name)
+            setShoppingItemPrompt(null)
+            setShowAddFood(true)
+          }}
+        >
+          🧊 YES, ADD TO FRIDGE
+        </button>
+
+        <button
+          className="discard-button"
+          onClick={() => setShoppingItemPrompt(null)}
+        >
+          NOT NOW
+        </button>
+      </div>
+
+      <p className="modal-note">
+        YOUR FOOD, YOUR LITTLE CHOICE!
+      </p>
+    </div>
+  </div>
+)}
+
       {/* ADD FOOD MODAL */}
       {showAddFood && (
         <div
@@ -824,13 +1103,16 @@ function App() {
             onClick={event => event.stopPropagation()}
           >
             <button
-              type="button"
-              className="modal-close"
-              onClick={() => setShowAddFood(false)}
-              aria-label="Close add food form"
-            >
-              ×
-            </button>
+                type="button"
+                className="modal-close"
+                onClick={() => {
+                  setShowAddFood(false)
+                  setPrefillFoodName('')
+                }}
+                aria-label="Close add food form"
+              >
+                ×
+              </button>
 
             <div className="modal-header">
               <span className="eyebrow">NEW FOOD ENTRY</span>
@@ -848,6 +1130,7 @@ function App() {
                   type="text"
                   name="name"
                   placeholder="e.g. Apples"
+                  defaultValue={prefillFoodName}
                   required
                 />
               </label>
@@ -914,7 +1197,10 @@ function App() {
               <button
                 type="button"
                 className="discard-button"
-                onClick={() => setShowAddFood(false)}
+                onClick={() => {
+                  setShowAddFood(false)
+                  setPrefillFoodName('')
+                }}
               >
                 CANCEL
               </button>
